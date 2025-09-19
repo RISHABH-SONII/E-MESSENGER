@@ -1,0 +1,86 @@
+{
+  "project_info": {
+    "project_number": "189104243273",
+    "project_id": "agrawal-9b647",
+    "storage_bucket": "agrawal-9b647.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:189104243273:android:1bc46a4ae5408e31e07598",
+        "android_client_info": {
+          "package_name": "com.agps.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBUuls_1c5nmvNPZQryf-dQxlsl_9s6n3k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:189104243273:android:7b71a633db1d6fd4e07598",
+        "android_client_info": {
+          "package_name": "com.app.emessenger"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBUuls_1c5nmvNPZQryf-dQxlsl_9s6n3k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:189104243273:android:75e79e82a56ef436e07598",
+        "android_client_info": {
+          "package_name": "com.emessenger.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBUuls_1c5nmvNPZQryf-dQxlsl_9s6n3k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:189104243273:android:b55e6f90642392d1e07598",
+        "android_client_info": {
+          "package_name": "com.nway.ag.emessenger"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBUuls_1c5nmvNPZQryf-dQxlsl_9s6n3k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

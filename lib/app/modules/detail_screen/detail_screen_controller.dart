@@ -1,0 +1,1192 @@
+/*import 'package:e_messenger/app/networking/api_client.dart';
+import 'package:e_messenger/app/response_model/open_msg_response/open_msg_response.dart';
+import 'package:e_messenger/secure_storage.dart';
+import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:youtube_player_flutter/youtube_player_flutter.dart';
+
+class DetailScreenController extends GetxController {
+  // Observable variable to store some data (if required)
+  var _obj = ''.obs;
+  var showLoader = true.obs;
+  set obj(value) => _obj.value = value;
+  get obj => _obj.value;
+  RxList<MsgBody> msgsBody = <MsgBody>[].obs;
+  String? msgId = '';
+
+  OpenMsgData? msgBodyDetails;
+  // List of YouTube video URLs
+  final List<String> videoUrls = [
+    'https://youtu.be/VTLCoHnyACE?si=ZL4SC19WEdfMjIvU',
+    'https://youtu.be/Dxu7GKtdbnA?si=GfZ_RVi3H9kiCdCE',
+    'https://youtu.be/qR9U6bKxJ7g?si=H7O8lE_TBhAVpbxx',
+  ];
+
+  // List to store YoutubePlayerControllers
+  late List<YoutubePlayerController> youtubePlayerControllerList;
+
+  @override
+  void onInit() {
+    super.onInit();
+    msgId = Get.arguments['sended_msg_id'];
+    // Initialize the YoutubePlayerControllers based on the video URLs
+    youtubePlayerControllerList = videoUrls.map((videoUrl) {
+      String? videoId = YoutubePlayer.convertUrlToId(videoUrl);
+      return YoutubePlayerController(
+        initialVideoId: videoId ?? '', // Handle potential null values
+        flags: const YoutubePlayerFlags(
+          autoPlay: false, // Set to true if you want videos to autoplay
+          mute: false, // Set to true if you want videos to be muted by default
+        ),
+      );
+    }).toList();
+    getOpenSingleMsg(msgId!);
+  }
+
+  @override
+  void onClose() {
+    // Dispose of the controllers when they are no longer needed
+    for (var controller in youtubePlayerControllerList) {
+      controller.dispose();
+    }
+    super.onClose();
+  }
+
+  // Method to launch YouTube URL using the url_launcher package
+  Future<void> launchYoutubeUrl(String url) async {
+    if (await canLaunch(url)) {
+      await launch(url);
+    } else {
+      throw 'Could not launch $url';
+    }
+  }
+
+  void getOpenSingleMsg(String msgId) async {
+    var loginToken = await SecureStorage().readSecureData("token");
+    var client = ApiClient();
+    await client.openMsgApi(msgId, "Bearer $loginToken").then((value) {
+      showLoader.value = false;
+      if (value.status == true) {
+        msgBodyDetails = value.data;
+        print("feeDATA${msgBodyDetails}");
+        update();
+      } else {
+        print("else state");
+      }
+    }).onError((error, stackTrace) {
+      showLoader.value = false;
+      print("Error: $error");
+    });
+  }
+}*/
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:dio/dio.dart';
+import 'package:e_messenger/app/networking/api_client.dart';
+import 'package:e_messenger/app/response_model/add_image_response/add_image_response.dart';
+import 'package:e_messenger/app/response_model/open_msg_response/open_msg_response.dart';
+import 'package:e_messenger/app/utils/validation_utils.dart';
+import 'package:e_messenger/secure_storage.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+class DetailScreenController extends GetxController {
+  TextEditingController inputOneController = TextEditingController();
+  TextEditingController textAreaController = TextEditingController();
+  List<TextEditingController> inputControllers = [];
+
+  OpenMsgData? msgItem;
+  Rx<DataText>? dataText;
+  RxList<MsgBody> msgBodyList = <MsgBody>[].obs;
+  RxList<TypeDataList> imageList = <TypeDataList>[].obs;
+  RxList<TypeDataList> textList = <TypeDataList>[].obs;
+  RxList<TypeDataList> titleList = <TypeDataList>[].obs;
+  RxList<TypeDataList> youtubeList = <TypeDataList>[].obs;
+  RxList<TypeDataList> textAreaList = <TypeDataList>[].obs;
+  RxList<TypeDataList> fileInputList = <TypeDataList>[].obs;
+  RxList<TypeDataList> cameraInputList = <TypeDataList>[].obs;
+  RxList<TypeDataList> optionInputList = <TypeDataList>[].obs;
+  RxList<TypeDataList> checkBoxList = <TypeDataList>[].obs;
+  RxList<TypeDataList> textBoxList = <TypeDataList>[].obs;
+  RxList<TypeDataList> linkList = <TypeDataList>[].obs;
+  RxList<TypeDataList> dataList = <TypeDataList>[].obs;
+  RxBool isFormReadOnly = false.obs;
+  Map<String, dynamic> replyData = {};
+
+  String? msgId = '';
+  String? messageId = '';
+  String? studentName = '';
+  var showLoader = true.obs;
+  var images = <List<String>>[].obs;
+
+  var documents = <dynamic>[].obs;
+  var selectedFilePat = ''.obs;
+  var selectedFilePaths = <String>[].obs;
+
+  var optionMsgId = 0;
+  var textMsgId = 0;
+  var fileMsgId = 0;
+  var scholorNo = "";
+  var ImageMsgId = 0;
+  var bioMsgId = 0;
+  var chekMsgId = 0;
+  var studentNumber = 0;
+  var studentMainId = 0;
+  var studentID = 0;
+  var fileUrl = "";
+  var imageUrl = "";
+  int isReply = 0; // 0 for not replied, 1 for replied
+  var checkBoxOptions = [].obs;
+  RxBool isSubmit = true.obs;
+  final Map<int, String> selectOptions =
+      {}; // Map to hold the selected option for each index
+  @override
+  void onInit() {
+    // TODO: implement onInit
+    super.onInit();
+    msgId = Get.arguments['msgId'];
+    messageId = Get.arguments['sendedMsgId'];
+    studentName = Get.arguments['stuName'];
+    studentNumber = Get.arguments['studentNumber'];
+    studentMainId = Get.arguments['studentMainId'];
+    scholorNo = Get.arguments['scholorNo'];
+    detailMsg(msgId!, messageId!);
+    replyMsgApi(msgId!, messageId!);
+  }
+
+  final picker = ImagePicker();
+
+  Future<void> pickImage(BuildContext context, int index) async {
+    final picker = ImagePicker();
+
+    final pickedFile = await showModalBottomSheet<XFile>(
+      context: context,
+      builder: (BuildContext context) {
+        return Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewPadding.bottom),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              ListTile(
+                leading: Icon(Icons.camera_alt),
+                title: Text('Take a photo'),
+                onTap: () async {
+                  Navigator.pop(
+                      context, await picker.pickImage(source: ImageSource.camera));
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.photo_album),
+                title: Text('Choose from gallery'),
+                onTap: () async {
+                  Navigator.pop(
+                      context, await picker.pickImage(source: ImageSource.gallery));
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+
+    // If a file is selected, handle it accordingly
+    if (pickedFile != null) {
+      print("Selected File Path: ${pickedFile.path}");
+
+      // Ensure images list has enough elements
+      if (images.length <= index) {
+        images.add([]); // Add a new list if it doesn't exist for the current index
+      }
+
+      // Add the selected image path to the correct index
+      images[index].add(pickedFile.path);
+
+      await updateAddImage(index);
+
+      // Update the UI (notify listeners for rebuild)
+      update(); // This triggers a UI update if you're using GetX.
+    }
+  }
+
+  Future<void> pickMultipleImages(int index) async {
+    final picker = ImagePicker();
+
+    final pickedFiles = await picker.pickMultiImage();
+
+    if (pickedFiles != null && pickedFiles.isNotEmpty) {
+      if (images.length <= index) {
+        images.add([]);
+      }
+
+      for (var pickedFile in pickedFiles) {
+        images[index].add(pickedFile.path);
+      }
+
+      updateAddImage(index);
+      update();
+    }
+  }
+
+  void removeImage(int index) {
+    if (images[index].isNotEmpty) {
+      images[index].removeLast(); // Remove the last image of the selected index
+      update(); // Update the UI after removal
+    }
+  }
+
+  var fileUrls = <String>[].obs;
+
+  void removeDocument(int index) {
+    if (index >= 0 && index < selectedFilePaths.length) {
+      selectedFilePaths[index] = '';
+      documents[index] = '';
+
+      // Also clear the uploaded URL if exists
+      if (index < fileUrls.length) {
+        fileUrls[index] = '';
+      }
+
+      update();
+    }
+  }
+
+  // void removeDocument(int index) {
+  //   if (documents.isNotEmpty && index >= 0 && index < documents.length) {
+  //     documents.removeAt(index);
+  //     print("Document removed at index $index");
+  //
+  //     if (selectedFilePaths.length > index) {
+  //       selectedFilePaths.removeAt(index);
+  //       print("File path removed at index $index");
+  //     }
+  //
+  //     update(); // Update the UI
+  //   }
+  // }
+
+  // Future<void> pickFile(int index) async {
+  //   FilePickerResult? result = await FilePicker.platform.pickFiles(
+  //     type: FileType.custom,
+  //     allowedExtensions: ['pdf', 'doc', 'docx'],
+  //   );
+  //
+  //   if (result != null && result.files.isNotEmpty) {
+  //     if (selectedFilePaths.length <= index) {
+  //       for (int i = selectedFilePaths.length; i <= index; i++) {
+  //         selectedFilePaths.add(''); // Add empty string to fill the gap
+  //       }
+  //     }
+  //
+  //     if (documents.length <= index) {
+  //       for (int i = documents.length; i <= index; i++) {
+  //         documents.add(''); // Add empty string to fill the gap
+  //       }
+  //     }
+  //
+  //     // Set the new file path for the selected index
+  //     selectedFilePaths[index] = result.files.single.path ?? '';
+  //     documents[index] = result.files.single.path ?? ''; // Update the documents list
+  //
+  //     update(); // Update the UI
+  //     updateAddPdfDoc(); // Call the API function
+  //   }
+  // }
+
+  Future<void> pickFile(int index) async {
+    FilePickerResult? result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['pdf', 'doc', 'docx'],
+    );
+
+    if (result != null && result.files.isNotEmpty) {
+      // Ensure lists are long enough
+      while (selectedFilePaths.length <= index) {
+        selectedFilePaths.add('');
+      }
+      while (documents.length <= index) {
+        documents.add('');
+      }
+      while (fileUrls.length <= index) {
+        fileUrls.add('');
+      }
+
+      // Set the new file path
+      selectedFilePaths[index] = result.files.single.path ?? '';
+      documents[index] = result.files.single.path ?? '';
+
+      // Upload the file and get URL
+      await updateAddPdfDoc(index);
+
+      update();
+    }
+  }
+
+  // void updateAddPdfDoc() async {
+  //   final isConnected = await MyUtils.checkInternetConnectivity();
+  //   if (!isConnected) return;
+  //
+  //   AddImageResponse? response;
+  //   final client = ApiClient();
+  //   var loginToken = await SecureStorage().readSecureData("token");
+  //
+  //   print(
+  //       'Image added successfully ${documents}'); // Debugging: check the content of documents
+  //
+  //   try {
+  //     if (documents.isNotEmpty && documents[0].isNotEmpty) {
+  //       response = await client.addDoc$PdfApi(File(documents[0]));
+  //     }
+  //
+  //     if (response != null && response.status == "success") {
+  //       fileUrl = response.url.toString();
+  //       print("File URL response=====> ${fileUrl}");
+  //       print('Documents added successfully ${documents}');
+  //     } else {
+  //       print(
+  //           "Failed to update profile. Response: ${response?.message ?? 'No response'}");
+  //     }
+  //   } catch (e) {
+  //     print("Exception: $e");
+  //   }
+  // }
+
+  Future<void> updateAddPdfDoc(int index) async {
+    final isConnected = await MyUtils.checkInternetConnectivity();
+    if (!isConnected) return;
+
+    try {
+      if (documents[index].isNotEmpty) {
+        final client = ApiClient();
+        AddImageResponse? response = await client.addDoc$PdfApi(File(documents[index]));
+
+        if (response != null && response.status == "success") {
+          // Store the URL for this specific file input
+          if (fileUrls.length <= index) {
+            for (int i = fileUrls.length; i <= index; i++) {
+              fileUrls.add('');
+            }
+          }
+          fileUrls[index] = response.url.toString();
+          print("File URL for index $index: ${fileUrls[index]}");
+        }
+      }
+    } catch (e) {
+      print("Exception in updateAddPdfDoc: $e");
+    }
+  }
+
+  var selectedIndex = (1).obs;
+
+  void selectOption(int optionIndex) {
+    selectedIndex.value = optionIndex;
+  }
+
+  Future<void> replyMsgApi(String msgId, String messageId) async {
+    if (!await MyUtils.checkInternetConnectivity()) return;
+
+    showLoader.value = true;
+    print('ReplyMsgApi called with msgId: $msgId, messageId: $messageId');
+
+    try {
+      final loginToken = await SecureStorage().readSecureData("token");
+      final response = await ApiClient().replyMsg(msgId, messageId, "Bearer $loginToken");
+
+      if (response['status'] == true) {
+        populateFormFromReply(response);
+        print("Reply API Success: ${response}");
+
+        update();
+      } else {
+        print('Reply API Status False: ${response['message']}');
+      }
+    } on DioException catch (dioError) {
+      if (dioError.response?.statusCode == 404) {
+        print('No reply found for these message IDs');
+        isFormReadOnly.value = false;
+        update();
+      } else {
+        _handleOtherErrors(dioError);
+      }
+    } catch (error) {
+      print('General Error: $error');
+      // Get.snackbar("Error", "Something went wrong", backgroundColor: Colors.red);
+    } finally {
+      showLoader.value = false;
+      update();
+    }
+  }
+
+  void _handleOtherErrors(DioException dioError) {
+    String errorMessage = "Something went wrong";
+
+    switch (dioError.response?.statusCode) {
+      case 401:
+        errorMessage = "Authentication failed. Please login again.";
+        break;
+      case 500:
+        errorMessage = "Server error. Please try again later.";
+        break;
+      default:
+        errorMessage = dioError.response?.data?['message'] ?? "Request failed";
+    }
+
+    // Get.snackbar("Error", errorMessage,
+    //     backgroundColor: Colors.red, colorText: Colors.white);
+  }
+
+  void populateFormFromReply(Map<String, dynamic> apiResponse) {
+    if (apiResponse['status'] == true && apiResponse['data'] != null) {
+      final replyBodies = apiResponse['data']['replyBodies'] as List<dynamic>?;
+
+      if (replyBodies != null && replyBodies.isNotEmpty) {
+        isFormReadOnly.value = true;
+
+        // Process each reply body
+        for (var reply in replyBodies) {
+          final msgBodyId = reply['msg_body_id'];
+          final msgType = reply['msg_type'];
+          final dataReplyText = reply['data_reply_text'];
+
+          if (dataReplyText != null) {
+            try {
+              final replyJson = jsonDecode(dataReplyText);
+              replyData[msgBodyId.toString()] = {'type': msgType, 'data': replyJson};
+            } catch (e) {
+              print('Error parsing reply data: $e');
+            }
+          }
+        }
+
+        // Populate specific form types
+        _populateOptionInputs();
+        _populateCheckboxInputs();
+        _populateTextInputs();
+        _populateTextAreaInputs();
+        _populateFileInputs();
+        _populateCameraInputs();
+
+        update(); // Trigger UI update
+      } else {
+        // No reply bodies found, form should be editable
+        isFormReadOnly.value = false;
+        update();
+      }
+    } else {
+      // API response indicates no reply data
+      isFormReadOnly.value = false;
+      update();
+    }
+  }
+
+  void _populateFileInputs() {
+    for (int i = 0; i < fileInputList.length; i++) {
+      final item = fileInputList[i];
+      final msgBodyId = item.msg_body_id?.toString();
+
+      if (msgBodyId != null && replyData.containsKey(msgBodyId)) {
+        final reply = replyData[msgBodyId];
+        if (reply['type'] == 'FILE-INPUT') {
+          final fileUrl = reply['data']['imageURIsave'] ?? '';
+          if (fileUrl.isNotEmpty) {
+            // Ensure fileUrls list is long enough
+            while (fileUrls.length <= i) {
+              fileUrls.add('');
+            }
+            fileUrls[i] = fileUrl;
+          }
+        }
+      }
+    }
+  }
+
+  void _populateCameraInputs() {
+    for (int i = 0; i < cameraInputList.length; i++) {
+      final item = cameraInputList[i];
+      final msgBodyId = item.msg_body_id?.toString();
+
+      if (msgBodyId != null && replyData.containsKey(msgBodyId)) {
+        final reply = replyData[msgBodyId];
+        if (reply['type'] == 'CAMERA-INPUT') {
+          final imageUrl = reply['data']['imageURIsave'] ?? '';
+          if (imageUrl.isNotEmpty) {
+            // Ensure imageUrls list is long enough
+            while (imageUrls.length <= i) {
+              imageUrls.add([]);
+            }
+            imageUrls[i] = [imageUrl]; // Assuming single image for camera input
+          }
+        }
+      }
+    }
+  }
+
+  void _populateOptionInputs() {
+    for (int i = 0; i < optionInputList.length; i++) {
+      final item = optionInputList[i];
+      final msgBodyId = item.msg_body_id?.toString();
+
+      if (msgBodyId != null && replyData.containsKey(msgBodyId)) {
+        final reply = replyData[msgBodyId];
+        if (reply['type'] == 'OPTION-INPUT') {
+          final replyDataJson = reply['data'];
+          final selectedOption = replyDataJson['selected'] ?? '';
+
+          // Find and set the selected option
+          final options = item.data_text?.options;
+          if (options != null && selectedOption.isNotEmpty) {
+            for (int j = 0; j < options.length; j++) {
+              if (options[j].option == selectedOption) {
+                selectedIndexMap.putIfAbsent(i, () => j.obs);
+                selectedIndexMap[i]?.value = j;
+                selectOptions[i] = selectedOption;
+                break;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  void _populateCheckboxInputs() {
+    for (int i = 0; i < checkBoxList.length; i++) {
+      final item = checkBoxList[i];
+      final msgBodyId = item.msg_body_id?.toString();
+
+      if (msgBodyId != null && replyData.containsKey(msgBodyId)) {
+        final reply = replyData[msgBodyId];
+        if (reply['type'] == 'CHECKBOX-INPUT') {
+          final selectedOptions = List<String>.from(reply['data']['selected'] ?? []);
+
+          // Set checkbox selections
+          final options = item.data_text?.options;
+          if (options != null) {
+            for (var option in options) {
+              option.isSelect = selectedOptions.contains(option.option);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  void _populateTextInputs() {
+    for (int i = 0; i < textBoxList.length; i++) {
+      final item = textBoxList[i];
+      final msgBodyId = item.msg_body_id?.toString();
+
+      if (msgBodyId != null && replyData.containsKey(msgBodyId)) {
+        final reply = replyData[msgBodyId];
+        if (reply['type'] == 'TEXTBOX-INPUT') {
+          final text = reply['data']['text'] ?? '';
+          if (i < inputControllers.length) {
+            inputControllers[i].text = text;
+          }
+        }
+      }
+    }
+  }
+
+  void _populateTextAreaInputs() {
+    for (int i = 0; i < textAreaList.length; i++) {
+      final item = textAreaList[i];
+      final msgBodyId = item.msg_body_id?.toString();
+
+      if (msgBodyId != null && replyData.containsKey(msgBodyId)) {
+        final reply = replyData[msgBodyId];
+        if (reply['type'] == 'TEXTAREA-INPUT') {
+          final text = reply['data']['text'] ?? '';
+          if (item.data_text != null) {
+            item.data_text!.text = text;
+          }
+        }
+      }
+    }
+  }
+
+  // To open the link in a browser
+  void launchLinkURL(String url) async {
+    if (await canLaunch(url)) {
+      await launch(url);
+    } else {
+      throw 'Could not launch $url';
+    }
+  }
+
+  var selectedIndexMap = <int, RxInt>{}.obs;
+
+  Future<void> detailMsg(String msgId, String messageId) async {
+    final isConnected = await MyUtils.checkInternetConnectivity();
+    if (!isConnected) return;
+    showLoader.value = true;
+
+    var loginToken = await SecureStorage().readSecureData("token");
+    var client = ApiClient();
+
+    await client
+        .openMsgDetail(msgId, messageId, "Bearer $loginToken")
+        .then((value) async {
+      if (value.status == true) {
+        msgItem = value.data!;
+        dataText?.value = dataText!.value;
+        msgBodyList.value = value.data?.msg_body ?? [];
+        isReply = msgItem!.is_reply_done!;
+
+        for (var msgBody in msgBodyList.value) {
+          switch (msgBody.msg_type) {
+            case "TEXTAREA-INPUT":
+            case 'TEXTAREA-DISPLAY':
+            case 'TEXTAREA-GROUPCHAT':
+            case 'TEXTAREA-INDIVIDUALCHAT':
+              textAreaList.value = msgBody.data ?? [];
+              print("textarea===>>> ${textAreaList.value}");
+              break;
+
+            case "LINK-INPUT":
+            case 'LINK-DISPLAY':
+            case 'LINK-GROUPCHAT':
+            case 'LINK-INDIVIDUALCHAT':
+              linkList.value = msgBody.data ?? [];
+              print("linkList===>>> ${linkList.value}");
+              break;
+
+            case "FILE-INPUT":
+            case 'FILE-DISPLAY':
+            case 'FILE-GROUPCHAT':
+            case 'FILE-INDIVIDUALCHAT':
+              fileInputList.value = msgBody.data ?? [];
+              print("fileList===>>> ${fileInputList.value}");
+              break;
+
+            case "IMAGE-INPUT":
+            case 'IMAGE-DISPLAY':
+            case 'IMAGE-GROUPCHAT':
+            case 'IMAGE-INDIVIDUALCHAT':
+              imageList.value = msgBody.data ?? [];
+              print("imageList===>>> ${imageList.value}");
+              break;
+
+            case "TEXT-INPUT":
+            case 'TEXT-DISPLAY':
+            case 'TEXT-GROUPCHAT':
+            case 'TEXT-INDIVIDUALCHAT':
+              textList.value = msgBody.data ?? [];
+              print("textList===>>> ${textList.value}");
+              break;
+
+            case "TITLE-INPUT":
+            case 'TITLE-DISPLAY':
+            case 'TITLE-GROUPCHAT':
+            case 'TITLE-INDIVIDUALCHAT':
+              titleList.value = msgBody.data ?? [];
+              print("titleList===>>> ${titleList.value}");
+              break;
+
+            case "CAMERA-INPUT":
+            case 'CAMERA-DISPLAY':
+            case 'CAMERA-GROUPCHAT':
+            case 'CAMERA-INDIVIDUALCHAT':
+              cameraInputList.value = msgBody.data ?? [];
+              print("cameraList===>>> ${cameraInputList.value}");
+              break;
+
+            case "YOUTUBE-INPUT":
+            case 'YOUTUBE-DISPLAY':
+            case 'YOUTUBE-GROUPCHAT':
+            case 'YOUTUBE-INDIVIDUALCHAT':
+              youtubeList.value = msgBody.data ?? [];
+              print("youtubeList===>>> ${youtubeList.value}");
+              break;
+
+            case "OPTION-INPUT":
+            case 'OPTION-DISPLAY':
+            case 'OPTION-GROUPCHAT':
+            case 'OPTION-INDIVIDUALCHAT':
+              optionInputList.value = msgBody.data ?? [];
+              print("optionList===>>> ${optionInputList.value}");
+              break;
+
+            case "TEXTBOX-INPUT":
+            case 'TEXTBOX-DISPLAY':
+            case 'TEXTBOX-GROUPCHAT':
+            case 'TEXTBOX-INDIVIDUALCHAT':
+              textBoxList.value = msgBody.data ?? [];
+              inputControllers =
+                  List.generate(textBoxList.length, (index) => TextEditingController());
+              print("textBoxList===>>> ${textBoxList.value}");
+              break;
+
+            case "CHECKBOX-INPUT":
+            case 'CHECKBOX-DISPLAY':
+            case 'CHECKBOX-GROUPCHAT':
+            case 'CHECKBOX-INDIVIDUALCHAT':
+              checkBoxList.value = msgBody.data ?? [];
+              print("checkBoxList===>>> ${checkBoxList.value}");
+              break;
+
+            default:
+              print("Unknown msg_type: ${msgBody.msg_type}");
+          }
+        }
+        if (isReply == 1) {
+          await replyMsgApi(msgId, messageId);
+        } else {
+          isFormReadOnly.value = false;
+          showLoader.value = false;
+          update();
+        }
+      } else {
+        print('Response data is null or invalid: ${value.data}');
+        showLoader.value = false;
+        update();
+      }
+    }).catchError((error, e) {
+      showLoader.value = false;
+      print('Error occurred: $error, $e');
+      update();
+    });
+  }
+
+  // Future<void> updateAddImage(int index) async {
+  //   final isConnected = await MyUtils.checkInternetConnectivity();
+  //   if (!isConnected) return;
+  //
+  //   AddImageResponse? response;
+  //   final client = ApiClient();
+  //
+  //   try {
+  //     if (index < images.length && images[index].isNotEmpty) {
+  //       String imagePath = images[index].first; // Get the first image from the list
+  //       response = await client.addImageApi(File(imagePath));
+  //
+  //       if (response != null && response.status == "success") {
+  //         imageUrl = response.url.toString();
+  //         print("ImageUrl response=====>${imageUrl}");
+  //         print('Image added successfully for index $index: ${images[index]}');
+  //       } else {
+  //         print(
+  //             "Failed to update profile. Response: ${response?.message ?? 'No response'}");
+  //       }
+  //     } else {
+  //       print("No images available for index $index");
+  //     }
+  //   } catch (e) {
+  //     print("Exception: $e");
+  //   }
+  // }
+
+  // Future<void> updateAddImage(int index) async {
+  //   final isConnected = await MyUtils.checkInternetConnectivity();
+  //   if (!isConnected) return;
+  //
+  //   final client = ApiClient();
+  //
+  //   // Create a list to store all uploaded image URLs for this index
+  //   List<String> uploadedUrls = [];
+  //
+  //   try {
+  //     if (index < images.length && images[index].isNotEmpty) {
+  //       for (String imagePath in images[index]) {
+  //         AddImageResponse? response = await client.addImageApi(File(imagePath));
+  //
+  //         if (response != null && response.status == "success") {
+  //           uploadedUrls.add(response.url.toString());
+  //           print("Image uploaded: ${response.url}");
+  //         }
+  //       }
+  //
+  //       // Store all uploaded URLs for this camera input
+  //       if (uploadedUrls.isNotEmpty) {
+  //         // Initialize if needed
+  //         if (imageUrls.length <= index) {
+  //           for (int i = imageUrls.length; i <= index; i++) {
+  //             imageUrls.add([]);
+  //           }
+  //         }
+  //
+  //         imageUrls[index] = uploadedUrls;
+  //         print("All images uploaded for index $index: ${imageUrls[index]}");
+  //       }
+  //     }
+  //   } catch (e) {
+  //     print("Exception in updateAddImage: $e");
+  //   }
+  // }
+
+  Future<void> updateAddImage(int index) async {
+    final isConnected = await MyUtils.checkInternetConnectivity();
+    if (!isConnected) return;
+
+    final client = ApiClient();
+
+    try {
+      if (index < images.length && images[index].isNotEmpty) {
+        // Get the most recently added image
+        String imagePath = images[index].last;
+
+        AddImageResponse? response = await client.addImageApi(File(imagePath));
+
+        if (response != null && response.status == "success") {
+          // Ensure imageUrls list is long enough
+          while (imageUrls.length <= index) {
+            imageUrls.add([]);
+          }
+
+          // Add the new URL to the list for this index
+          imageUrls[index].add(response.url.toString());
+
+          print("Image uploaded: ${response.url}");
+          print("All images for index $index: ${imageUrls[index]}");
+        } else {
+          print(
+              "Failed to upload image. Response: ${response?.message ?? 'No response'}");
+        }
+      }
+    } catch (e) {
+      print("Exception in updateAddImage: $e");
+    }
+  }
+
+// Add this list to store uploaded image URLs
+  var imageUrls = <List<String>>[].obs;
+
+  // String formatDate(String dateString) {
+  //   if (dateString.isEmpty) return "";
+  //   try {
+  //     DateTime parsedDate = DateTime.parse(dateString);
+  //
+  //     String formattedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+  //     String formattedTime = DateFormat('HH:mm:ss').format(parsedDate);
+  //
+  //     return '$formattedDate $formattedTime';
+  //   } catch (e) {
+  //     return "";
+  //   }
+  // }
+
+  String formatDate(String dateString) {
+    if (dateString.isEmpty) return "";
+    try {
+      DateTime utcDate = DateTime.parse(dateString);
+      DateTime localDate = utcDate.toLocal(); // Convert to local time
+
+      return DateFormat('dd-MM-yyyy hh:mm a')
+          .format(localDate); // Format in desired pattern
+    } catch (e) {
+      print("Date parsing error: $e");
+      return "";
+    }
+  }
+
+  Future<void> sendReply() async {
+    if (!validateRequiredFields()) {
+      return; // Stop if validation fails
+    }
+    final isConnected = await MyUtils.checkInternetConnectivity();
+    if (!isConnected) return;
+
+    final client = ApiClient();
+    var mobileNo = await SecureStorage().readSecureData("mobile_no");
+
+    final filteredCheckBoxOptions = checkBoxOptions
+        .asMap()
+        .entries
+        .where((entry) => entry.value)
+        .map((entry) => entry.key)
+        .toList();
+
+    final selectedCheckboxMap = Map.fromIterable(
+      filteredCheckBoxOptions,
+      key: (item) => item.toString(),
+      value: (item) => true,
+    );
+
+    final selectedOptionMap = Map.fromIterable(
+      selectOptions.keys,
+      key: (item) => item.toString(),
+      value: (item) => selectOptions[item],
+    );
+
+    final allReplyBodies = <Map<String, dynamic>>[
+      ...List.generate(optionInputList.length, (index) {
+        final optionInputItem = optionInputList[index];
+        final selectedOption = selectedIndexMap[index]?.value;
+
+        final filteredSelectedOption = selectedOption != null ? [
+          (optionInputItem.data_text?.options?[selectedOption!]?.option ?? "").toString()
+        ] : [""];
+
+
+        return {
+          "msg_body_id": optionInputItem.msg_body_id ?? 0,
+          "msg_type": "OPTION-INPUT",
+          "data_reply_text": selectedOption != null
+              ? "{\"selected\": ${jsonEncode(filteredSelectedOption)}}"
+              : "{}",
+        };
+      }),
+      ...List.generate(checkBoxList.length, (index) {
+        final checkBoxItem = checkBoxList[index];
+
+        final selectedValues = checkBoxItem.data_text?.options
+            ?.where((option) => option?.isSelect == true)
+            .map((option) => option?.option)
+            .toList() ??
+            [];
+
+        return {
+          "msg_body_id": checkBoxItem.msg_body_id,
+          "msg_type": "CHECKBOX-INPUT",
+          "data_reply_text": selectedValues.isNotEmpty
+              ? "{\"selected\":${jsonEncode(selectedValues)}}"
+              : "{}",
+        };
+      }),
+      ...List.generate(textBoxList.length, (index) {
+        final controller = inputControllers[index];
+        final textValue =
+        controller.text.isNotEmpty ? "{\"text\":\"${controller.text}\"}" : "{}";
+
+        final originalMsgBodyId = textBoxList[index].msg_body_id;
+
+        return {
+          "msg_body_id": originalMsgBodyId,
+          "msg_type": "TEXTBOX-INPUT",
+          "data_reply_text": textValue,
+        };
+      }),
+      ...List.generate(textAreaList.length, (index) {
+        final textArea = textAreaList[index];
+        final textValue = textArea.data_text?.text ?? '';
+
+        return {
+          "msg_body_id": textArea.msg_body_id,
+          "msg_type": "TEXTAREA-INPUT",
+          "data_reply_text": textValue.isNotEmpty ? "{\"text\":\"${textValue}\"}" : "{}",
+        };
+      }),
+      ...List.generate(cameraInputList.length, (index) {
+        final cameraItem = cameraInputList[index];
+        final imageUrl = imageUrls.length > index && imageUrls[index].isNotEmpty
+            ? imageUrls[index].first // or join all URLs if multiple images are supported
+            : '';
+
+        return {
+          "msg_body_id": cameraItem.msg_body_id,
+          "msg_type": "CAMERA-INPUT",
+          "data_reply_text":
+          imageUrl.isNotEmpty ? "{\"imageURIsave\":\"${imageUrl}\"}" : "{}",
+        };
+      }),
+      ...List.generate(fileInputList.length, (index) {
+        final fileItem = fileInputList[index];
+        final fileUrl = fileUrls.length > index ? fileUrls[index] : '';
+        return {
+          "msg_body_id": fileItem.msg_body_id,
+          "msg_type": "FILE-INPUT",
+          "data_reply_text":
+              fileUrl.isNotEmpty ? "{\"imageURIsave\":\"${fileUrl}\"}" : "{}",
+        };
+      }),
+    ];
+
+    final filteredReplyBodies = allReplyBodies
+        .where((reply) =>
+            reply['data_reply_text'] != "{}" &&
+            reply['data_reply_text'] != "{\"selected\":}")
+        .toList();
+
+    final request = {
+      "msg_id": msgId,
+      "mobile_no": mobileNo,
+      "student_main_id": studentMainId,
+      "sended_msg_id": messageId,
+      "student_number": studentNumber,
+      "replyBodies": filteredReplyBodies,
+    };
+
+    try {
+      var loginToken = await SecureStorage().readSecureData("token");
+      print("sending data---${filteredReplyBodies}");
+      print("sending data request---${request}");
+
+
+      // PRINT THE REQUEST HERE
+      print("SEND REPLY REQUEST: ${jsonEncode(request)}");
+      final response = await client.sendReply(request, "Bearer $loginToken");
+
+      if (response != null && response.status == true) {
+        isSubmit.value = false;
+        detailMsg(msgId!, messageId!);
+
+        print("submit===>\${isSubmit.value}");
+        print("Message sent successfully!");
+        MyUtils.showToast(message: "Message sent successfully!");
+      } else {
+        print("Failed to send message: \${response?.message ?? 'No response'}");
+      }
+    } catch (e, stacktrace) {
+      print("Error sending message: $e,$stacktrace");
+    }
+  }
+
+  bool validateRequiredFields() {
+    bool hasErrors = false;
+
+    // Validate Option Inputs
+    for (int i = 0; i < optionInputList.length; i++) {
+      final item = optionInputList[i];
+      if (item.is_reply_required == 1) {
+        if (!selectedIndexMap.containsKey(i) || selectedIndexMap[i]?.value == null) {
+
+          hasErrors = true;
+          break;
+
+          // Get.snackbar(
+          //   "Required Field",
+          //   "${item.data_text?.title ?? 'This field'} is required",
+          //   backgroundColor: Colors.red,
+          //   colorText: Colors.white,
+          // );
+          // return false;
+        }
+      }
+    }
+
+    if (!hasErrors){
+      // Validate Checkbox Inputs
+      for (int i = 0; i < checkBoxList.length; i++) {
+        final item = checkBoxList[i];
+        if (item.is_reply_required == 1) {
+          final hasSelection = item.data_text?.options?.any((option) => option?.isSelect == true) ?? false;
+          if (!hasSelection) {
+
+            hasErrors = true;
+            break;
+
+            // Get.snackbar(
+            //   "Required Field",
+            //   "${item.data_text?.title ?? 'This field'} is required",
+            //   backgroundColor: Colors.red,
+            //   colorText: Colors.white,
+            // );
+            // return false;
+          }
+        }
+      }
+    }
+
+    if(!hasErrors){
+      // Validate TextBox Inputs
+      for (int i = 0; i < textBoxList.length; i++) {
+        final item = textBoxList[i];
+        if (item.is_reply_required == 1) {
+          if (inputControllers[i].text.isEmpty) {
+
+            hasErrors = true;
+            break;
+
+            // Get.snackbar(
+            //   "Required Field",
+            //   "${item.data_text?.title ?? 'This field'} is required",
+            //   backgroundColor: Colors.red,
+            //   colorText: Colors.white,
+            // );
+            // return false;
+          }
+        }
+      }
+    }
+
+
+    if (!hasErrors){
+      // Validate TextArea Inputs
+      for (int i = 0; i < textAreaList.length; i++) {
+        final item = textAreaList[i];
+        if (item.is_reply_required == 1) {
+          if ((item.data_text?.text ?? '').isEmpty) {
+
+            hasErrors = true;
+            break;
+
+            // Get.snackbar(
+            //   "Required Field",
+            //   "${item.data_text?.title ?? 'This field'} is required",
+            //   backgroundColor: Colors.red,
+            //   colorText: Colors.white,
+            // );
+            // return false;
+          }
+        }
+      }
+    }
+
+    if (!hasErrors){
+      // Validate File Inputs
+      for (int i = 0; i < fileInputList.length; i++) {
+        final item = fileInputList[i];
+        if (item.is_reply_required == 1) {
+          if (fileUrls.length <= i || fileUrls[i].isEmpty) {
+
+            hasErrors = true;
+            break;
+
+            // Get.snackbar(
+            //   "Required Field",
+            //   "${item.msg_type?.toLowerCase() ?? 'This field'} is required",
+            //   backgroundColor: Colors.red,
+            //   colorText: Colors.white,
+            // );
+            // return false;
+          }
+        }
+      }
+    }
+
+
+    if (!hasErrors){
+      // Validate Camera Inputs
+      for (int i = 0; i < cameraInputList.length; i++) {
+        final item = cameraInputList[i];
+        if (item.is_reply_required == 1) {
+          if (imageUrls.length <= i || imageUrls[i].isEmpty) {
+
+            hasErrors = true;
+            break;
+
+            // Get.snackbar(
+            //   "Required Field",
+            //   "${item.data_text?.title ?? 'This field'} is required",
+            //   backgroundColor: Colors.red,
+            //   colorText: Colors.white,
+            // );
+            // return false;
+          }
+        }
+      }
+    }
+
+    if (hasErrors) {
+      Get.snackbar(
+        "Required Fields",
+        "Please complete all required fields marked with *",
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+        duration: const Duration(seconds: 3),
+        snackPosition: SnackPosition.BOTTOM,
+        margin: const EdgeInsets.all(5),
+        borderRadius: 8,
+      );
+      return false;
+    }
+
+
+    return true;
+  }
+}
