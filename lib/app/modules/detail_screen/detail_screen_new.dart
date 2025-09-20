@@ -18,13 +18,6 @@ class DetailScreenNew extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      for (var data in controller.textList) {
-        print("TextList Item: ${data.data_text}");
-      }
-      print("Full textList: ${controller.textList}");
-      print("Full titleList: ${controller.titleList}");
-    });
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -53,7 +46,8 @@ class DetailScreenNew extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Padding(
-                      padding: const EdgeInsets.only(left: 18.0, top: 10, right: 18),
+                      padding:
+                          const EdgeInsets.only(left: 18.0, top: 10, right: 18),
                       child: Text(
                         controller.msgItem?.msg_detail?.subject_text ?? "",
                         style: AppFonts.IbmPlexSans.copyWith(
@@ -66,8 +60,8 @@ class DetailScreenNew extends StatelessWidget {
                   controller.msgItem == null
                       ? const SizedBox.shrink()
                       : Padding(
-                          padding:
-                              const EdgeInsets.only(left: 18.0, bottom: 5, right: 18),
+                          padding: const EdgeInsets.only(
+                              left: 18.0, bottom: 5, right: 18),
                           child: Text(
                             'Show Up to: ${controller.formatDate(controller.msgItem?.msg_detail?.show_upto ?? "")}',
                             //'Show upto',
@@ -198,13 +192,21 @@ class DetailScreenNew extends StatelessWidget {
                                       padding: const EdgeInsets.only(
                                           bottom: 70.0, left: 20, right: 20),
                                       child: ElevatedButton(
-                                        onPressed: controller.isFormReadOnly.value
+                                        onPressed: controller
+                                                .isFormReadOnly.value
                                             ? null
                                             : () {
                                                 if (controller.isReply == 0) {
                                                   controller.sendReply();
                                                 }
                                               },
+                                        style: ElevatedButton.styleFrom(
+                                            backgroundColor:
+                                                controller.isFormReadOnly.value
+                                                    ? Colors.grey
+                                                    : (controller.isReply == 0
+                                                        ? AppColors.red
+                                                        : Colors.grey)),
                                         child: Text(
                                           controller.isFormReadOnly.value
                                               ? 'Already Submitted'
@@ -214,13 +216,6 @@ class DetailScreenNew extends StatelessWidget {
                                               fontSize: 14,
                                               fontWeight: FontWeight.w600),
                                         ),
-                                        style: ElevatedButton.styleFrom(
-                                            backgroundColor:
-                                                controller.isFormReadOnly.value
-                                                    ? Colors.grey
-                                                    : (controller.isReply == 0
-                                                        ? AppColors.red
-                                                        : Colors.grey)),
                                       )),
                                 ),
                         )
@@ -236,7 +231,7 @@ class DetailScreenNew extends StatelessWidget {
 
 // for image
   Widget buildImageItem(BuildContext context, TypeDataList? item) {
-    return controller.imageList.isNotEmpty
+    return /*controller.imageList.isNotEmpty
         ? ListView.builder(
             itemCount: controller.imageList.length,
             physics: const NeverScrollableScrollPhysics(),
@@ -290,7 +285,8 @@ class DetailScreenNew extends StatelessWidget {
               );
             },
           )
-        : item != null
+        :*/
+        item != null
             ? Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 18.0),
                 child: Column(
@@ -341,7 +337,7 @@ class DetailScreenNew extends StatelessWidget {
 
   //text type
   Widget buildTextItem(BuildContext context, TypeDataList? item) {
-    return controller.textList.isNotEmpty
+    return /*controller.textList.isNotEmpty
         ? ListView.builder(
             itemCount: controller.textList.length,
             shrinkWrap: true,
@@ -374,7 +370,8 @@ class DetailScreenNew extends StatelessWidget {
               );
             },
           )
-        : item != null
+        :*/
+        item != null
             ? Padding(
                 // Make sure to return the Padding widget here
                 padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -409,7 +406,7 @@ class DetailScreenNew extends StatelessWidget {
   Widget buildYoutubeItem(BuildContext context, TypeDataList? item) {
     var videoUrl = item?.data_text?.link;
     print("videourl::: ${videoUrl}");
-    return controller.youtubeList.isNotEmpty
+    return /*controller.youtubeList.isNotEmpty
         ? ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
@@ -507,7 +504,8 @@ class DetailScreenNew extends StatelessWidget {
               );
             },
           )
-        : item != null
+        :*/
+        item != null
             ? Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 18.0),
                 child: Container(
@@ -521,7 +519,8 @@ class DetailScreenNew extends StatelessWidget {
                       GestureDetector(
                         onTap: () {
                           if (videoUrl != null && videoUrl.isNotEmpty) {
-                            launchURL(videoUrl); // Open YouTube link when tapped
+                            launchURL(
+                                videoUrl); // Open YouTube link when tapped
                           }
                         },
                         child: ClipRRect(
@@ -560,7 +559,8 @@ class DetailScreenNew extends StatelessWidget {
                         child: GestureDetector(
                           onTap: () {
                             if (videoUrl != null && videoUrl.isNotEmpty) {
-                              launchURL(videoUrl); // Open YouTube link when tapped
+                              launchURL(
+                                  videoUrl); // Open YouTube link when tapped
                             }
                           },
                           child: Container(
@@ -569,7 +569,8 @@ class DetailScreenNew extends StatelessWidget {
                               borderRadius: BorderRadius.circular(5),
                             ),
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 8.0),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
@@ -619,7 +620,7 @@ class DetailScreenNew extends StatelessWidget {
 
   // for link
   Widget buildLinkItem(BuildContext context, TypeDataList? item) {
-    return controller.linkList.isNotEmpty
+    return /*controller.linkList.isNotEmpty
         ? ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
@@ -658,9 +659,11 @@ class DetailScreenNew extends StatelessWidget {
               );
             },
           )
-        : item != null
+        : */
+        item != null
             ? Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 0),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10.0, vertical: 0),
                 child: Container(
                   padding: const EdgeInsets.all(8.0),
                   decoration: BoxDecoration(
@@ -676,14 +679,15 @@ class DetailScreenNew extends StatelessWidget {
                       GestureDetector(
                         onTap: () {
                           if (item.data_text?.link?.isNotEmpty ?? false) {
-                            launchLinkURL(
-                                item.data_text?.link ?? ''); // Open link when clicked
+                            launchLinkURL(item.data_text?.link ??
+                                ''); // Open link when clicked
                           }
                         },
                         child: Text(
                           item.data_text?.link ?? '',
                           style: const TextStyle(
-                              color: Colors.blue, decoration: TextDecoration.underline),
+                              color: Colors.blue,
+                              decoration: TextDecoration.underline),
                         ),
                       ),
                     ],
@@ -704,7 +708,7 @@ class DetailScreenNew extends StatelessWidget {
 
   // for title
   Widget buildTitleItem(BuildContext context, TypeDataList? item) {
-    return controller.titleList.isNotEmpty
+    return /*controller.titleList.isNotEmpty
         ? ListView.builder(
             itemCount: controller.titleList.length,
             shrinkWrap: true,
@@ -728,7 +732,8 @@ class DetailScreenNew extends StatelessWidget {
               );
             },
           )
-        : item != null
+        :*/
+        item != null
             ? Padding(
                 // Add the return statement here
                 padding: const EdgeInsets.symmetric(
@@ -747,186 +752,113 @@ class DetailScreenNew extends StatelessWidget {
 
   //option input
   Widget buildOptionInputItem(BuildContext context, TypeDataList? item) {
-    return controller.optionInputList.isNotEmpty
-        ? ListView.builder(
-            itemCount: controller.optionInputList.length,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemBuilder: (context, index) {
-              final optionInputItem = controller.optionInputList[index];
-              controller.selectedIndexMap.putIfAbsent(index, () => 0.obs);
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 5),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return item != null
+        ? Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 5),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    Row(
-                      children: [
-                        Text(
-                          optionInputItem.data_text?.title ?? "",
-                          style:
-                              AppFonts.IbmPlexSans.copyWith(fontWeight: FontWeight.w600),
-                        ),
-                        if (optionInputItem.is_reply_required == 1)
-                          Text("*",
-                              style: AppFonts.IbmPlexSans.copyWith(color: AppColors.red)),
-                      ],
+                    Text(
+                      item.data_text?.title ?? "",
+                      style: AppFonts.IbmPlexSans.copyWith(
+                          fontWeight: FontWeight.w600),
                     ),
-                    const SizedBox(height: 10),
-                    Obx(() => Column(
-                          children: List.generate(
-                              optionInputItem.data_text?.options?.length ?? 0, (i) {
-                            final options = optionInputItem.data_text?.options?[i];
-
-                            return GestureDetector(
-                              onTap: controller.isFormReadOnly.value
-                                  ? null
-                                  : () {
-                                      controller.selectedIndexMap[index]?.value = i;
-                                      controller.selectOptions[index] =
-                                          options?.option ?? '';
-                                    },
-                              child: Container(
-                                color: controller.isFormReadOnly.value
-                                    ? Colors.grey.shade100
-                                    : Colors.transparent,
-                                child: Padding(
-                                  padding: const EdgeInsets.all(8.0),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        margin: const EdgeInsets.only(right: 8.0),
-                                        height: 12,
-                                        width: 12,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color:
-                                              controller.selectedIndexMap[index]?.value ==
-                                                      i
-                                                  ? Colors.green
-                                                  : Colors.transparent,
-                                          border: Border.all(
-                                              color: controller.isFormReadOnly.value
-                                                  ? Colors.grey
-                                                  : Colors.green),
-                                        ),
-                                      ),
-                                      Expanded(
-                                        child: Text(
-                                          options?.option ?? '',
-                                          style: AppFonts.PublicaSans.copyWith(
-                                            fontSize: 15,
-                                            color: controller
-                                                        .selectedIndexMap[index]?.value ==
-                                                    i
-                                                ? AppColors.Blue
-                                                : (controller.isFormReadOnly.value
-                                                    ? Colors.grey
-                                                    : AppColors.grey),
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            );
-                          }),
-                        )),
+                    if (item.is_reply_required == 1)
+                      Text("*",
+                          style: AppFonts.IbmPlexSans.copyWith(
+                              color: AppColors.red)),
                   ],
                 ),
-              );
-            },
+                const SizedBox(height: 10),
+                Obx(() => Column(
+                      children: List.generate(
+                          item.data_text?.options?.length ?? 0, (i) {
+                        final options = item.data_text?.options?[i];
+
+                        return GestureDetector(
+                          onTap: controller.isFormReadOnly.value
+                              ? null
+                              : () {
+                                  for (var opt
+                                      in item.data_text?.options ?? []) {
+                                    opt.isSelect = false; // unselect others
+                                  }
+                                  options?.isSelect = true; // select current
+
+                                  // Find the index of this item in optionInputList
+                                  final optionIndex = controller.optionInputList
+                                      .indexWhere((optionItem) =>
+                                          optionItem.msg_body_id ==
+                                          item.msg_body_id);
+
+                                  if (optionIndex != -1) {
+                                    // Update the selectedIndexMap for sendReply method
+                                    controller.selectedIndexMap
+                                        .putIfAbsent(optionIndex, () => i.obs);
+                                    controller.selectedIndexMap[optionIndex]
+                                        ?.value = i;
+                                    print(
+                                        "OPTION-INPUT: Selected option $i for index $optionIndex");
+                                  }
+
+                                  controller.optionInputList
+                                      .refresh(); // tell GetX to rebuild
+                                },
+                          child: Container(
+                            color: controller.isFormReadOnly.value
+                                ? Colors.grey.shade100
+                                : Colors.transparent,
+                            child: Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    margin: const EdgeInsets.only(right: 8.0),
+                                    height: 12,
+                                    width: 12,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: options?.isSelect == true
+                                          ? Colors.green
+                                          : Colors.transparent,
+                                      border: Border.all(
+                                          color: controller.isFormReadOnly.value
+                                              ? Colors.grey
+                                              : Colors.green),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Text(
+                                      options?.option ?? '',
+                                      style: AppFonts.PublicaSans.copyWith(
+                                        fontSize: 15,
+                                        color: options?.isSelect == i
+                                            ? AppColors.Blue
+                                            : (controller.isFormReadOnly.value
+                                                ? Colors.grey
+                                                : AppColors.grey),
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                    )),
+              ],
+            ),
           )
-        : item != null
-            ? Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 5),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          item.data_text?.title ?? "",
-                          style:
-                              AppFonts.IbmPlexSans.copyWith(fontWeight: FontWeight.w600),
-                        ),
-                        if (item.is_reply_required == 1)
-                          Text("*",
-                              style: AppFonts.IbmPlexSans.copyWith(color: AppColors.red)),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Obx(() => Column(
-                          children:
-                              List.generate(item.data_text?.options?.length ?? 0, (i) {
-                            final options = item.data_text?.options?[i];
-
-                            return GestureDetector(
-                              onTap: controller.isFormReadOnly.value
-                                  ? null
-                                  : () {
-                                      for (var opt in item.data_text?.options ?? []) {
-                                        opt.isSelect = false; // unselect others
-                                      }
-                                      options?.isSelect = true; // select current
-                                      controller.optionInputList
-                                          .refresh(); // tell GetX to rebuild
-                                    },
-                              child: Container(
-                                color: controller.isFormReadOnly.value
-                                    ? Colors.grey.shade100
-                                    : Colors.transparent,
-                                child: Padding(
-                                  padding: const EdgeInsets.all(8.0),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        margin: const EdgeInsets.only(right: 8.0),
-                                        height: 12,
-                                        width: 12,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: options?.isSelect == true
-                                              ? Colors.green
-                                              : Colors.transparent,
-                                          border: Border.all(
-                                              color: controller.isFormReadOnly.value
-                                                  ? Colors.grey
-                                                  : Colors.green),
-                                        ),
-                                      ),
-                                      Expanded(
-                                        child: Text(
-                                          options?.option ?? '',
-                                          style: AppFonts.PublicaSans.copyWith(
-                                            fontSize: 15,
-                                            color: options?.isSelect == i
-                                                ? AppColors.Blue
-                                                : (controller.isFormReadOnly.value
-                                                    ? Colors.grey
-                                                    : AppColors.grey),
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            );
-                          }),
-                        )),
-                  ],
-                ),
-              )
-            : const SizedBox.shrink();
+        : const SizedBox.shrink();
   }
 
 // checkbox input
   Widget buildCheckboxItem(BuildContext context, TypeDataList? item) {
-    return controller.checkBoxList.isNotEmpty
+    return /*controller.checkBoxList.isNotEmpty
         ? Obx(
             () => ListView.builder(
               itemCount: controller.checkBoxList.length,
@@ -1031,13 +963,15 @@ class DetailScreenNew extends StatelessWidget {
               },
             ),
           )
-        : item != null
+        :*/
+        item != null
             ? Container(
                 color: controller.isFormReadOnly.value
                     ? Colors.grey.shade50
                     : Colors.transparent,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 5),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 18.0, vertical: 5),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1047,9 +981,11 @@ class DetailScreenNew extends StatelessWidget {
                             : () {
                                 // Toggle all checkboxes when title is tapped
                                 final allSelected = item.data_text?.options
-                                        ?.every((option) => option?.isSelect == true) ??
+                                        ?.every((option) =>
+                                            option?.isSelect == true) ??
                                     false;
-                                for (var option in item.data_text?.options ?? []) {
+                                for (var option
+                                    in item.data_text?.options ?? []) {
                                   option?.isSelect = !allSelected;
                                 }
                                 controller.checkBoxList.refresh();
@@ -1083,7 +1019,8 @@ class DetailScreenNew extends StatelessWidget {
                               onTap: controller.isFormReadOnly.value
                                   ? null
                                   : () {
-                                      option?.isSelect = !(option?.isSelect ?? false);
+                                      option?.isSelect =
+                                          !(option?.isSelect ?? false);
                                       controller.checkBoxList.refresh();
                                     },
                               child: Row(
@@ -1423,8 +1360,8 @@ class DetailScreenNew extends StatelessWidget {
     return GetBuilder<DetailScreenController>(
       builder: (controller) {
         // Find the index of this item in the cameraInputList
-        int index = controller.cameraInputList
-            .indexWhere((cameraItem) => cameraItem.msg_body_id == item.msg_body_id);
+        int index = controller.cameraInputList.indexWhere(
+            (cameraItem) => cameraItem.msg_body_id == item.msg_body_id);
 
         if (index == -1) {
           // If not found in cameraInputList, add it and get the new index
@@ -1465,12 +1402,14 @@ class DetailScreenNew extends StatelessWidget {
                         children: [
                           const Text(
                             "Camera Input",
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.bold),
                           ),
                           if (item.is_reply_required == 1)
                             Text(
                               "*",
-                              style: AppFonts.IbmPlexSans.copyWith(color: AppColors.red),
+                              style: AppFonts.IbmPlexSans.copyWith(
+                                  color: AppColors.red),
                             ),
                         ],
                       ),
@@ -1534,8 +1473,8 @@ class DetailScreenNew extends StatelessWidget {
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: const Padding(
-                              padding:
-                                  EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: 8.0, vertical: 4.0),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -1547,7 +1486,8 @@ class DetailScreenNew extends StatelessWidget {
                                   SizedBox(width: 4),
                                   Text(
                                     'Add Image',
-                                    style: TextStyle(color: Colors.white, fontSize: 14),
+                                    style: TextStyle(
+                                        color: Colors.white, fontSize: 14),
                                   ),
                                 ],
                               ),
@@ -1572,8 +1512,8 @@ class DetailScreenNew extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: const Padding(
-                                padding:
-                                    EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: 8.0, vertical: 4.0),
                                 child: Row(
                                   children: [
                                     Icon(
@@ -1585,7 +1525,8 @@ class DetailScreenNew extends StatelessWidget {
                                     ),
                                     Text(
                                       'Remove Image',
-                                      style: TextStyle(color: Colors.white, fontSize: 14),
+                                      style: TextStyle(
+                                          color: Colors.white, fontSize: 14),
                                     )
                                   ],
                                 ),
@@ -1801,7 +1742,8 @@ class DetailScreenNew extends StatelessWidget {
         // For read-only mode, check if we have reply data with file URL
         if (isReadOnly && !hasUploadedFile) {
           final msgBodyId = item.msg_body_id?.toString();
-          if (msgBodyId != null && controller.replyData.containsKey(msgBodyId)) {
+          if (msgBodyId != null &&
+              controller.replyData.containsKey(msgBodyId)) {
             final reply = controller.replyData[msgBodyId];
             if (reply['type'] == 'FILE-INPUT') {
               final fileUrl = reply['data']['imageURIsave'] ?? '';
@@ -1835,7 +1777,8 @@ class DetailScreenNew extends StatelessWidget {
                       child: item.is_reply_required == 1
                           ? Text(
                               "*",
-                              style: AppFonts.IbmPlexSans.copyWith(color: AppColors.red),
+                              style: AppFonts.IbmPlexSans.copyWith(
+                                  color: AppColors.red),
                             )
                           : Container(),
                     ),
@@ -1896,7 +1839,8 @@ class DetailScreenNew extends StatelessWidget {
                                 child: Row(
                                   children: [
                                     const Padding(
-                                      padding: EdgeInsets.symmetric(horizontal: 8.0),
+                                      padding:
+                                          EdgeInsets.symmetric(horizontal: 8.0),
                                       child: Icon(
                                         Icons.attach_file,
                                         color: Colors.white,
@@ -2215,8 +2159,8 @@ class DetailScreenNew extends StatelessWidget {
     return GetBuilder<DetailScreenController>(
       builder: (controller) {
         // Find the index of this item in the textBoxList
-        int index = controller.textBoxList
-            .indexWhere((textBoxItem) => textBoxItem.msg_body_id == item.msg_body_id);
+        int index = controller.textBoxList.indexWhere(
+            (textBoxItem) => textBoxItem.msg_body_id == item.msg_body_id);
 
         if (index == -1) {
           // If not found in textBoxList, add it and get the new index
@@ -2241,11 +2185,15 @@ class DetailScreenNew extends StatelessWidget {
                     style: AppFonts.IbmPlexSans.copyWith(
                       fontSize: 17,
                       fontWeight: FontWeight.w600,
-                      color: controller.isFormReadOnly.value ? Colors.grey : Colors.black,
+                      color: controller.isFormReadOnly.value
+                          ? Colors.grey
+                          : Colors.black,
                     ),
                   ),
                   if (item.is_reply_required == 1)
-                    Text("*", style: AppFonts.IbmPlexSans.copyWith(color: AppColors.red)),
+                    Text("*",
+                        style: AppFonts.IbmPlexSans.copyWith(
+                            color: AppColors.red)),
                 ],
               ),
               Padding(
@@ -2264,8 +2212,8 @@ class DetailScreenNew extends StatelessWidget {
                     fillColor: controller.isFormReadOnly.value
                         ? Colors.grey.shade100
                         : Colors.white,
-                    contentPadding:
-                        const EdgeInsets.symmetric(vertical: 16.0, horizontal: 16.0),
+                    contentPadding: const EdgeInsets.symmetric(
+                        vertical: 16.0, horizontal: 16.0),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide.none,
@@ -2422,8 +2370,8 @@ class DetailScreenNew extends StatelessWidget {
     return GetBuilder<DetailScreenController>(
       builder: (controller) {
         // Find the index of this item in the textAreaList
-        int index = controller.textAreaList
-            .indexWhere((textAreaItem) => textAreaItem.msg_body_id == item.msg_body_id);
+        int index = controller.textAreaList.indexWhere(
+            (textAreaItem) => textAreaItem.msg_body_id == item.msg_body_id);
 
         if (index == -1) {
           // If not found in textAreaList, add it and get the new index
@@ -2432,8 +2380,9 @@ class DetailScreenNew extends StatelessWidget {
         }
 
         return Container(
-          color:
-              controller.isFormReadOnly.value ? Colors.grey.shade50 : Colors.transparent,
+          color: controller.isFormReadOnly.value
+              ? Colors.grey.shade50
+              : Colors.transparent,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 18),
             child: Column(
@@ -2446,13 +2395,15 @@ class DetailScreenNew extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color:
-                            controller.isFormReadOnly.value ? Colors.grey : Colors.black,
+                        color: controller.isFormReadOnly.value
+                            ? Colors.grey
+                            : Colors.black,
                       ),
                     ),
                     if (item.is_reply_required == 1)
                       Text("*",
-                          style: AppFonts.IbmPlexSans.copyWith(color: AppColors.red)),
+                          style: AppFonts.IbmPlexSans.copyWith(
+                              color: AppColors.red)),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -2468,7 +2419,8 @@ class DetailScreenNew extends StatelessWidget {
                         : Colors.white,
                   ),
                   child: TextField(
-                    controller: TextEditingController(text: item.data_text?.text ?? ""),
+                    controller:
+                        TextEditingController(text: item.data_text?.text ?? ""),
                     enabled: !controller.isFormReadOnly.value,
                     maxLines: 5,
                     style: TextStyle(
@@ -2479,9 +2431,7 @@ class DetailScreenNew extends StatelessWidget {
                     decoration: InputDecoration(
                       border: InputBorder.none,
                       contentPadding: const EdgeInsets.all(8),
-                      hintText: controller.isFormReadOnly.value
-                          ? ''
-                          : 'Type your details here...',
+                      hintText: item.data_text?.placeholder,
                     ),
                     onChanged: controller.isFormReadOnly.value
                         ? null
