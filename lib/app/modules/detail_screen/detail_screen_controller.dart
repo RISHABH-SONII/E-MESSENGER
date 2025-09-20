@@ -168,7 +168,8 @@ class DetailScreenController extends GetxController {
       context: context,
       builder: (BuildContext context) {
         return Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewPadding.bottom),
+          padding: EdgeInsets.only(
+              bottom: MediaQuery.of(context).viewPadding.bottom),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
@@ -176,16 +177,16 @@ class DetailScreenController extends GetxController {
                 leading: Icon(Icons.camera_alt),
                 title: Text('Take a photo'),
                 onTap: () async {
-                  Navigator.pop(
-                      context, await picker.pickImage(source: ImageSource.camera));
+                  Navigator.pop(context,
+                      await picker.pickImage(source: ImageSource.camera));
                 },
               ),
               ListTile(
                 leading: Icon(Icons.photo_album),
                 title: Text('Choose from gallery'),
                 onTap: () async {
-                  Navigator.pop(
-                      context, await picker.pickImage(source: ImageSource.gallery));
+                  Navigator.pop(context,
+                      await picker.pickImage(source: ImageSource.gallery));
                 },
               ),
             ],
@@ -200,7 +201,8 @@ class DetailScreenController extends GetxController {
 
       // Ensure images list has enough elements
       if (images.length <= index) {
-        images.add([]); // Add a new list if it doesn't exist for the current index
+        images.add(
+            []); // Add a new list if it doesn't exist for the current index
       }
 
       // Add the selected image path to the correct index
@@ -362,7 +364,8 @@ class DetailScreenController extends GetxController {
     try {
       if (documents[index].isNotEmpty) {
         final client = ApiClient();
-        AddImageResponse? response = await client.addDoc$PdfApi(File(documents[index]));
+        AddImageResponse? response =
+            await client.addDoc$PdfApi(File(documents[index]));
 
         if (response != null && response.status == "success") {
           // Store the URL for this specific file input
@@ -394,7 +397,8 @@ class DetailScreenController extends GetxController {
 
     try {
       final loginToken = await SecureStorage().readSecureData("token");
-      final response = await ApiClient().replyMsg(msgId, messageId, "Bearer $loginToken");
+      final response =
+          await ApiClient().replyMsg(msgId, messageId, "Bearer $loginToken");
 
       if (response['status'] == true) {
         populateFormFromReply(response);
@@ -455,7 +459,10 @@ class DetailScreenController extends GetxController {
           if (dataReplyText != null) {
             try {
               final replyJson = jsonDecode(dataReplyText);
-              replyData[msgBodyId.toString()] = {'type': msgType, 'data': replyJson};
+              replyData[msgBodyId.toString()] = {
+                'type': msgType,
+                'data': replyJson
+              };
             } catch (e) {
               print('Error parsing reply data: $e');
             }
@@ -526,53 +533,90 @@ class DetailScreenController extends GetxController {
   }
 
   void _populateOptionInputs() {
+    print("=== POPULATING OPTION INPUTS ===");
     for (int i = 0; i < optionInputList.length; i++) {
       final item = optionInputList[i];
       final msgBodyId = item.msg_body_id?.toString();
+      print("OPTION-INPUT $i: msg_body_id=$msgBodyId");
 
       if (msgBodyId != null && replyData.containsKey(msgBodyId)) {
         final reply = replyData[msgBodyId];
+        print("OPTION-INPUT $i: Found reply data: $reply");
+
         if (reply['type'] == 'OPTION-INPUT') {
           final replyDataJson = reply['data'];
-          final selectedOption = replyDataJson['selected'] ?? '';
+          final selectedOptions =
+              List<String>.from(replyDataJson['selected'] ?? []);
+          print("OPTION-INPUT $i: Selected options: $selectedOptions");
 
           // Find and set the selected option
           final options = item.data_text?.options;
-          if (options != null && selectedOption.isNotEmpty) {
+          if (options != null && selectedOptions.isNotEmpty) {
+            // First, clear all selections
+            for (var option in options) {
+              option.isSelect = false;
+            }
+
+            // Then find and select the correct option (OPTION-INPUT should only have one selection)
+            final selectedOption = selectedOptions.first;
+            print("OPTION-INPUT $i: Looking for option: $selectedOption");
+
             for (int j = 0; j < options.length; j++) {
+              print(
+                  "OPTION-INPUT $i: Checking option $j: ${options[j].option}");
               if (options[j].option == selectedOption) {
+                options[j].isSelect = true; // Mark the option as selected
                 selectedIndexMap.putIfAbsent(i, () => j.obs);
                 selectedIndexMap[i]?.value = j;
                 selectOptions[i] = selectedOption;
+                print(
+                    "OPTION-INPUT $i: Selected option $j: ${options[j].option}");
                 break;
               }
             }
           }
         }
+      } else {
+        print(
+            "OPTION-INPUT $i: No reply data found for msg_body_id=$msgBodyId");
       }
     }
+    print("=== END POPULATING OPTION INPUTS ===");
   }
 
   void _populateCheckboxInputs() {
+    print("=== POPULATING CHECKBOX INPUTS ===");
     for (int i = 0; i < checkBoxList.length; i++) {
       final item = checkBoxList[i];
       final msgBodyId = item.msg_body_id?.toString();
+      print("CHECKBOX-INPUT $i: msg_body_id=$msgBodyId");
 
       if (msgBodyId != null && replyData.containsKey(msgBodyId)) {
         final reply = replyData[msgBodyId];
+        print("CHECKBOX-INPUT $i: Found reply data: $reply");
+
         if (reply['type'] == 'CHECKBOX-INPUT') {
-          final selectedOptions = List<String>.from(reply['data']['selected'] ?? []);
+          final selectedOptions =
+              List<String>.from(reply['data']['selected'] ?? []);
+          print("CHECKBOX-INPUT $i: Selected options: $selectedOptions");
 
           // Set checkbox selections
           final options = item.data_text?.options;
           if (options != null) {
             for (var option in options) {
-              option.isSelect = selectedOptions.contains(option.option);
+              final isSelected = selectedOptions.contains(option.option);
+              option.isSelect = isSelected;
+              print(
+                  "CHECKBOX-INPUT $i: Option '${option.option}' isSelected: $isSelected");
             }
           }
         }
+      } else {
+        print(
+            "CHECKBOX-INPUT $i: No reply data found for msg_body_id=$msgBodyId");
       }
     }
+    print("=== END POPULATING CHECKBOX INPUTS ===");
   }
 
   void _populateTextInputs() {
@@ -873,11 +917,12 @@ class DetailScreenController extends GetxController {
         }
 
         // Sort allWidgetsList by ordersno
-        allWidgetsList.sort((a, b) => (a.ordersno ?? 0).compareTo(b.ordersno ?? 0));
+        allWidgetsList
+            .sort((a, b) => (a.ordersno ?? 0).compareTo(b.ordersno ?? 0));
 
         // Initialize text controllers for textbox inputs
-        inputControllers =
-            List.generate(textBoxList.length, (index) => TextEditingController());
+        inputControllers = List.generate(
+            textBoxList.length, (index) => TextEditingController());
 
         print("=== SORTED ALL WIDGETS LIST ===");
         for (int i = 0; i < allWidgetsList.length; i++) {
@@ -1216,7 +1261,8 @@ class DetailScreenController extends GetxController {
     // Process widgets in the correct order from allWidgetsList
     for (int i = 0; i < allWidgetsList.length; i++) {
       final widget = allWidgetsList[i];
-      print("Processing widget: ${widget.msg_type} - msg_body_id: ${widget.msg_body_id}");
+      print(
+          "Processing widget: ${widget.msg_type} - msg_body_id: ${widget.msg_body_id}");
 
       switch (widget.msg_type) {
         case 'OPTION-INPUT':
@@ -1224,7 +1270,8 @@ class DetailScreenController extends GetxController {
           final optionIndex = optionInputList
               .indexWhere((item) => item.msg_body_id == widget.msg_body_id);
           print("OPTION-INPUT: Found at index $optionIndex");
-          print("OPTION-INPUT: selectedIndexMap keys: ${selectedIndexMap.keys.toList()}");
+          print(
+              "OPTION-INPUT: selectedIndexMap keys: ${selectedIndexMap.keys.toList()}");
           print(
               "OPTION-INPUT: selectedIndexMap for index $optionIndex: ${selectedIndexMap[optionIndex]?.value}");
 
@@ -1248,7 +1295,8 @@ class DetailScreenController extends GetxController {
                 print("OPTION-INPUT: Selected option is empty");
               }
             } else {
-              print("OPTION-INPUT: No selected index found for optionIndex $optionIndex");
+              print(
+                  "OPTION-INPUT: No selected index found for optionIndex $optionIndex");
             }
           } else {
             print("OPTION-INPUT: Widget not found in optionInputList");
@@ -1257,8 +1305,8 @@ class DetailScreenController extends GetxController {
 
         case 'CHECKBOX-INPUT':
           // Find the widget in checkBoxList by msg_body_id
-          final checkboxIndex =
-              checkBoxList.indexWhere((item) => item.msg_body_id == widget.msg_body_id);
+          final checkboxIndex = checkBoxList
+              .indexWhere((item) => item.msg_body_id == widget.msg_body_id);
           print("CHECKBOX-INPUT: Found at index $checkboxIndex");
 
           if (checkboxIndex != -1) {
@@ -1267,7 +1315,9 @@ class DetailScreenController extends GetxController {
                 "CHECKBOX-INPUT: Options count: ${checkboxWidget.data_text?.options?.length ?? 0}");
 
             // Debug: Print all options and their selection status
-            for (int j = 0; j < (checkboxWidget.data_text?.options?.length ?? 0); j++) {
+            for (int j = 0;
+                j < (checkboxWidget.data_text?.options?.length ?? 0);
+                j++) {
               final option = checkboxWidget.data_text?.options?[j];
               print(
                   "CHECKBOX-INPUT: Option $j: ${option?.option} - isSelect: ${option?.isSelect}");
@@ -1298,8 +1348,8 @@ class DetailScreenController extends GetxController {
 
         case 'TEXTBOX-INPUT':
           // Find the widget in textBoxList by msg_body_id
-          final textboxIndex =
-              textBoxList.indexWhere((item) => item.msg_body_id == widget.msg_body_id);
+          final textboxIndex = textBoxList
+              .indexWhere((item) => item.msg_body_id == widget.msg_body_id);
           print("TEXTBOX-INPUT: Found at index $textboxIndex");
 
           if (textboxIndex != -1) {
@@ -1323,8 +1373,8 @@ class DetailScreenController extends GetxController {
 
         case 'TEXTAREA-INPUT':
           // Find the widget in textAreaList by msg_body_id
-          final textareaIndex =
-              textAreaList.indexWhere((item) => item.msg_body_id == widget.msg_body_id);
+          final textareaIndex = textAreaList
+              .indexWhere((item) => item.msg_body_id == widget.msg_body_id);
           print("TEXTAREA-INPUT: Found at index $textareaIndex");
 
           if (textareaIndex != -1) {
@@ -1352,10 +1402,10 @@ class DetailScreenController extends GetxController {
 
           if (cameraIndex != -1) {
             final cameraWidget = cameraInputList[cameraIndex];
-            final imageUrl =
-                imageUrls.length > cameraIndex && imageUrls[cameraIndex].isNotEmpty
-                    ? imageUrls[cameraIndex].first
-                    : '';
+            final imageUrl = imageUrls.length > cameraIndex &&
+                    imageUrls[cameraIndex].isNotEmpty
+                ? imageUrls[cameraIndex].first
+                : '';
 
             if (imageUrl.isNotEmpty) {
               replyDataMap[widget.msg_body_id ?? 0] = {
@@ -1372,13 +1422,14 @@ class DetailScreenController extends GetxController {
 
         case 'FILE-INPUT':
           // Find the widget in fileInputList by msg_body_id
-          final fileIndex =
-              fileInputList.indexWhere((item) => item.msg_body_id == widget.msg_body_id);
+          final fileIndex = fileInputList
+              .indexWhere((item) => item.msg_body_id == widget.msg_body_id);
           print("FILE-INPUT: Found at index $fileIndex");
 
           if (fileIndex != -1) {
             final fileWidget = fileInputList[fileIndex];
-            final fileUrl = fileUrls.length > fileIndex ? fileUrls[fileIndex] : '';
+            final fileUrl =
+                fileUrls.length > fileIndex ? fileUrls[fileIndex] : '';
 
             if (fileUrl.isNotEmpty) {
               replyDataMap[widget.msg_body_id ?? 0] = {
@@ -1459,7 +1510,8 @@ class DetailScreenController extends GetxController {
     for (int i = 0; i < optionInputList.length; i++) {
       final item = optionInputList[i];
       if (item.is_reply_required == 1) {
-        if (!selectedIndexMap.containsKey(i) || selectedIndexMap[i]?.value == null) {
+        if (!selectedIndexMap.containsKey(i) ||
+            selectedIndexMap[i]?.value == null) {
           hasErrors = true;
           break;
 
@@ -1479,8 +1531,9 @@ class DetailScreenController extends GetxController {
       for (int i = 0; i < checkBoxList.length; i++) {
         final item = checkBoxList[i];
         if (item.is_reply_required == 1) {
-          final hasSelection =
-              item.data_text?.options?.any((option) => option?.isSelect == true) ?? false;
+          final hasSelection = item.data_text?.options
+                  ?.any((option) => option?.isSelect == true) ??
+              false;
           if (!hasSelection) {
             hasErrors = true;
             break;
