@@ -32,6 +32,7 @@ import 'package:e_messenger/app/modules/welcome_screen/welcome_page.dart';
 import 'package:e_messenger/app/modules/welcome_screen/welcome_page_bindings.dart';
 import 'package:get/get_navigation/src/routes/get_route.dart';
 import 'package:get/get_navigation/src/routes/transitions_type.dart';
+import 'package:upgrader/upgrader.dart';
 
 part './app_routes.dart';
 
@@ -52,7 +53,7 @@ abstract class AppPages {
         transitionDuration: const Duration(milliseconds: 260)),
     GetPage(
         name: Routes.login,
-        page: () => LoginScreen(),
+        page: () => UpgradeAlert(upgrader: Upgrader(), child: LoginScreen()),
         binding: LoginBindings(),
         transition: Transition.fade,
         transitionDuration: const Duration(milliseconds: 260)),
@@ -64,7 +65,7 @@ abstract class AppPages {
         transitionDuration: const Duration(milliseconds: 260)),
     GetPage(
         name: Routes.welcomePage,
-        page: () => WelcomePage(),
+        page: () => UpgradeAlert(upgrader: Upgrader(), child: WelcomePage()),
         binding: WelcomePageBindings(),
         transition: Transition.fade,
         transitionDuration: const Duration(milliseconds: 260)),

@@ -1,3 +1,4 @@
+import 'package:e_messenger/app/modules/notification_module/notifications_controller.dart';
 import 'package:e_messenger/app/modules/notification_module/push_notification_service.dart';
 import 'package:e_messenger/app/utils/notification_handler.dart';
 import 'package:e_messenger/secure_storage.dart';
@@ -17,8 +18,6 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   PushNotificationService.onMessageHandler(message);
 }
 
-
-
 // Main function
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,6 +25,12 @@ Future<void> main() async {
 
   // Initialize Firebase
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  // Initialize Awesome Notifications
+  await NotificationsController.initializeLocalNotifications();
+
+  // Clear any previously processed message IDs to prevent duplicates
+  PushNotificationService.clearProcessedMessages();
 
   // Request notification permissions for iOS
   await NotificationHandler.requestNotificationPermissions();
@@ -60,7 +65,8 @@ Future<void> main() async {
 
   // Retrieve the login token and determine the initial route
   String? login = await SecureStorage().readSecureData('token');
-  String initialRoute = (login != null && login.isNotEmpty) ? Routes.welcomePage : Routes.login;
+  String initialRoute =
+      (login != null && login.isNotEmpty) ? Routes.welcomePage : Routes.login;
   print("route value :- ${initialRoute}");
 
   runApp(MyApp(initialRoute: initialRoute));
@@ -77,7 +83,8 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
+    SystemChrome.setPreferredOrientations(
+        [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge, overlays: []);
     return GetMaterialApp(
       debugShowCheckedModeBanner: false,
