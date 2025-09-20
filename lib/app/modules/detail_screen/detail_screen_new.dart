@@ -14,7 +14,7 @@ import '../../response_model/open_msg_response/open_msg_response.dart';
 class DetailScreenNew extends StatelessWidget {
   DetailScreenNew({super.key});
 
-  DetailScreenController controller = Get.put(DetailScreenController());
+  final DetailScreenController controller = Get.put(DetailScreenController());
 
   @override
   Widget build(BuildContext context) {
@@ -805,6 +805,7 @@ class DetailScreenNew extends StatelessWidget {
 
                                   controller.optionInputList
                                       .refresh(); // tell GetX to rebuild
+                                  controller.allWidgetsList.refresh();
                                 },
                           child: Container(
                             color: controller.isFormReadOnly.value
@@ -834,7 +835,7 @@ class DetailScreenNew extends StatelessWidget {
                                       options?.option ?? '',
                                       style: AppFonts.PublicaSans.copyWith(
                                         fontSize: 15,
-                                        color: options?.isSelect == i
+                                        color: options?.isSelect == true
                                             ? AppColors.Blue
                                             : (controller.isFormReadOnly.value
                                                 ? Colors.grey
@@ -982,13 +983,14 @@ class DetailScreenNew extends StatelessWidget {
                                 // Toggle all checkboxes when title is tapped
                                 final allSelected = item.data_text?.options
                                         ?.every((option) =>
-                                            option?.isSelect == true) ??
+                                            option.isSelect == true) ??
                                     false;
                                 for (var option
                                     in item.data_text?.options ?? []) {
                                   option?.isSelect = !allSelected;
                                 }
                                 controller.checkBoxList.refresh();
+                                controller.allWidgetsList.refresh();
                               },
                         child: Row(
                           children: [
@@ -1020,8 +1022,9 @@ class DetailScreenNew extends StatelessWidget {
                                   ? null
                                   : () {
                                       option?.isSelect =
-                                          !(option?.isSelect ?? false);
+                                          !(option.isSelect ?? false);
                                       controller.checkBoxList.refresh();
+                                      controller.allWidgetsList.refresh();
                                     },
                               child: Row(
                                 children: [
@@ -1032,6 +1035,7 @@ class DetailScreenNew extends StatelessWidget {
                                         : (value) {
                                             option?.isSelect = value ?? false;
                                             controller.checkBoxList.refresh();
+                                            controller.allWidgetsList.refresh();
                                           },
                                     activeColor: controller.isFormReadOnly.value
                                         ? Colors.grey
