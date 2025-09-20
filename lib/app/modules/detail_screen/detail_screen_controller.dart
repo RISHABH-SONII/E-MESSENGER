@@ -97,8 +97,6 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class DetailScreenController extends GetxController {
-  TextEditingController inputOneController = TextEditingController();
-  TextEditingController textAreaController = TextEditingController();
   List<TextEditingController> inputControllers = [];
 
   OpenMsgData? msgItem;
@@ -116,6 +114,8 @@ class DetailScreenController extends GetxController {
   RxList<TypeDataList> textBoxList = <TypeDataList>[].obs;
   RxList<TypeDataList> linkList = <TypeDataList>[].obs;
   RxList<TypeDataList> dataList = <TypeDataList>[].obs;
+  RxList<TypeDataList> allWidgetsList = <TypeDataList>[].obs;
+
   RxBool isFormReadOnly = false.obs;
   Map<String, dynamic> replyData = {};
 
@@ -147,7 +147,7 @@ class DetailScreenController extends GetxController {
   final Map<int, String> selectOptions =
       {}; // Map to hold the selected option for each index
   @override
-  void onInit() {
+  Future<void> onInit() async {
     // TODO: implement onInit
     super.onInit();
     msgId = Get.arguments['msgId'];
@@ -156,8 +156,7 @@ class DetailScreenController extends GetxController {
     studentNumber = Get.arguments['studentNumber'];
     studentMainId = Get.arguments['studentMainId'];
     scholorNo = Get.arguments['scholorNo'];
-    detailMsg(msgId!, messageId!);
-    replyMsgApi(msgId!, messageId!);
+    await detailMsg(msgId!, messageId!);
   }
 
   final picker = ImagePicker();
@@ -621,6 +620,150 @@ class DetailScreenController extends GetxController {
 
   var selectedIndexMap = <int, RxInt>{}.obs;
 
+//   Future<void> detailMsg(String msgId, String messageId) async {
+//     final isConnected = await MyUtils.checkInternetConnectivity();
+//     if (!isConnected) return;
+//     showLoader.value = true;
+//
+//     var loginToken = await SecureStorage().readSecureData("token");
+//     var client = ApiClient();
+//
+//     await client
+//         .openMsgDetail(msgId, messageId, "Bearer $loginToken")
+//         .then((value) async {
+//       if (value.status == true) {
+//         msgItem = value.data!;
+//         dataText?.value = dataText!.value;
+//         msgBodyList.value = value.data?.msg_body ?? [];
+//         isReply = msgItem!.is_reply_done!;
+//
+//         allWidgetsList.clear();
+//
+//         for (var msgBody in msgBodyList.value) {
+//           for (var data in msgBody.data ?? []) {
+//             allWidgetsList.add(data); // Add directly
+//           }
+//         }
+//
+//         allWidgetsList.sort((a, b) => (a.ordersno ?? 0).compareTo(b.ordersno ?? 0));
+//
+// /*
+//         for (var msgBody in msgBodyList.value) {
+//           switch (msgBody.msg_type) {
+//             case "TEXTAREA-INPUT":
+//             case 'TEXTAREA-DISPLAY':
+//             case 'TEXTAREA-GROUPCHAT':
+//             case 'TEXTAREA-INDIVIDUALCHAT':
+//               textAreaList.value = msgBody.data ?? [];
+//               print("textarea===>>> ${textAreaList.value}");
+//               break;
+//
+//             case "LINK-INPUT":
+//             case 'LINK-DISPLAY':
+//             case 'LINK-GROUPCHAT':
+//             case 'LINK-INDIVIDUALCHAT':
+//               linkList.value = msgBody.data ?? [];
+//               print("linkList===>>> ${linkList.value}");
+//               break;
+//
+//             case "FILE-INPUT":
+//             case 'FILE-DISPLAY':
+//             case 'FILE-GROUPCHAT':
+//             case 'FILE-INDIVIDUALCHAT':
+//               fileInputList.value = msgBody.data ?? [];
+//               print("fileList===>>> ${fileInputList.value}");
+//               break;
+//
+//             case "IMAGE-INPUT":
+//             case 'IMAGE-DISPLAY':
+//             case 'IMAGE-GROUPCHAT':
+//             case 'IMAGE-INDIVIDUALCHAT':
+//               imageList.value = msgBody.data ?? [];
+//               print("imageList===>>> ${imageList.value}");
+//               break;
+//
+//             case "TEXT-INPUT":
+//             case 'TEXT-DISPLAY':
+//             case 'TEXT-GROUPCHAT':
+//             case 'TEXT-INDIVIDUALCHAT':
+//               textList.value = msgBody.data ?? [];
+//               print("textList===>>> ${textList.value}");
+//               break;
+//
+//             case "TITLE-INPUT":
+//             case 'TITLE-DISPLAY':
+//             case 'TITLE-GROUPCHAT':
+//             case 'TITLE-INDIVIDUALCHAT':
+//               titleList.value = msgBody.data ?? [];
+//               print("titleList===>>> ${titleList.value}");
+//               break;
+//
+//             case "CAMERA-INPUT":
+//             case 'CAMERA-DISPLAY':
+//             case 'CAMERA-GROUPCHAT':
+//             case 'CAMERA-INDIVIDUALCHAT':
+//               cameraInputList.value = msgBody.data ?? [];
+//               print("cameraList===>>> ${cameraInputList.value}");
+//               break;
+//
+//             case "YOUTUBE-INPUT":
+//             case 'YOUTUBE-DISPLAY':
+//             case 'YOUTUBE-GROUPCHAT':
+//             case 'YOUTUBE-INDIVIDUALCHAT':
+//               youtubeList.value = msgBody.data ?? [];
+//               print("youtubeList===>>> ${youtubeList.value}");
+//               break;
+//
+//             case "OPTION-INPUT":
+//             case 'OPTION-DISPLAY':
+//             case 'OPTION-GROUPCHAT':
+//             case 'OPTION-INDIVIDUALCHAT':
+//               optionInputList.value = msgBody.data ?? [];
+//               print("optionList===>>> ${optionInputList.value}");
+//               break;
+//
+//             case "TEXTBOX-INPUT":
+//             case 'TEXTBOX-DISPLAY':
+//             case 'TEXTBOX-GROUPCHAT':
+//             case 'TEXTBOX-INDIVIDUALCHAT':
+//               textBoxList.value = msgBody.data ?? [];
+//               inputControllers =
+//                   List.generate(textBoxList.length, (index) => TextEditingController());
+//               print("textBoxList===>>> ${textBoxList.value}");
+//               break;
+//
+//             case "CHECKBOX-INPUT":
+//             case 'CHECKBOX-DISPLAY':
+//             case 'CHECKBOX-GROUPCHAT':
+//             case 'CHECKBOX-INDIVIDUALCHAT':
+//               checkBoxList.value = msgBody.data ?? [];
+//               print("checkBoxList===>>> ${checkBoxList.value}");
+//               break;
+//
+//             default:
+//               print("Unknown msg_type: ${msgBody.msg_type}");
+//           }
+//         }
+// */
+//         if (isReply == 1) {
+//           await replyMsgApi(msgId, messageId);
+//         } else {
+//           isFormReadOnly.value = false;
+//           showLoader.value = false;
+//           update();
+//         }
+//       } else {
+//         print('Response data is null or invalid: ${value.data}');
+//         showLoader.value = false;
+//         update();
+//       }
+//     }).catchError((error, e) {
+//       showLoader.value = false;
+//       print('Error occurred: $error, $e');
+//       update();
+//     });
+//   }
+
   Future<void> detailMsg(String msgId, String messageId) async {
     final isConnected = await MyUtils.checkInternetConnectivity();
     if (!isConnected) return;
@@ -638,102 +781,118 @@ class DetailScreenController extends GetxController {
         msgBodyList.value = value.data?.msg_body ?? [];
         isReply = msgItem!.is_reply_done!;
 
+        // Clear all lists first
+        allWidgetsList.clear();
+        optionInputList.clear();
+        checkBoxList.clear();
+        textBoxList.clear();
+        textAreaList.clear();
+        cameraInputList.clear();
+        fileInputList.clear();
+        imageList.clear();
+        textList.clear();
+        titleList.clear();
+        youtubeList.clear();
+        linkList.clear();
+
+        // Populate allWidgetsList and individual lists
         for (var msgBody in msgBodyList.value) {
-          switch (msgBody.msg_type) {
-            case "TEXTAREA-INPUT":
-            case 'TEXTAREA-DISPLAY':
-            case 'TEXTAREA-GROUPCHAT':
-            case 'TEXTAREA-INDIVIDUALCHAT':
-              textAreaList.value = msgBody.data ?? [];
-              print("textarea===>>> ${textAreaList.value}");
-              break;
+          for (var data in msgBody.data ?? []) {
+            allWidgetsList.add(data); // Add to allWidgetsList
 
-            case "LINK-INPUT":
-            case 'LINK-DISPLAY':
-            case 'LINK-GROUPCHAT':
-            case 'LINK-INDIVIDUALCHAT':
-              linkList.value = msgBody.data ?? [];
-              print("linkList===>>> ${linkList.value}");
-              break;
-
-            case "FILE-INPUT":
-            case 'FILE-DISPLAY':
-            case 'FILE-GROUPCHAT':
-            case 'FILE-INDIVIDUALCHAT':
-              fileInputList.value = msgBody.data ?? [];
-              print("fileList===>>> ${fileInputList.value}");
-              break;
-
-            case "IMAGE-INPUT":
-            case 'IMAGE-DISPLAY':
-            case 'IMAGE-GROUPCHAT':
-            case 'IMAGE-INDIVIDUALCHAT':
-              imageList.value = msgBody.data ?? [];
-              print("imageList===>>> ${imageList.value}");
-              break;
-
-            case "TEXT-INPUT":
-            case 'TEXT-DISPLAY':
-            case 'TEXT-GROUPCHAT':
-            case 'TEXT-INDIVIDUALCHAT':
-              textList.value = msgBody.data ?? [];
-              print("textList===>>> ${textList.value}");
-              break;
-
-            case "TITLE-INPUT":
-            case 'TITLE-DISPLAY':
-            case 'TITLE-GROUPCHAT':
-            case 'TITLE-INDIVIDUALCHAT':
-              titleList.value = msgBody.data ?? [];
-              print("titleList===>>> ${titleList.value}");
-              break;
-
-            case "CAMERA-INPUT":
-            case 'CAMERA-DISPLAY':
-            case 'CAMERA-GROUPCHAT':
-            case 'CAMERA-INDIVIDUALCHAT':
-              cameraInputList.value = msgBody.data ?? [];
-              print("cameraList===>>> ${cameraInputList.value}");
-              break;
-
-            case "YOUTUBE-INPUT":
-            case 'YOUTUBE-DISPLAY':
-            case 'YOUTUBE-GROUPCHAT':
-            case 'YOUTUBE-INDIVIDUALCHAT':
-              youtubeList.value = msgBody.data ?? [];
-              print("youtubeList===>>> ${youtubeList.value}");
-              break;
-
-            case "OPTION-INPUT":
-            case 'OPTION-DISPLAY':
-            case 'OPTION-GROUPCHAT':
-            case 'OPTION-INDIVIDUALCHAT':
-              optionInputList.value = msgBody.data ?? [];
-              print("optionList===>>> ${optionInputList.value}");
-              break;
-
-            case "TEXTBOX-INPUT":
-            case 'TEXTBOX-DISPLAY':
-            case 'TEXTBOX-GROUPCHAT':
-            case 'TEXTBOX-INDIVIDUALCHAT':
-              textBoxList.value = msgBody.data ?? [];
-              inputControllers =
-                  List.generate(textBoxList.length, (index) => TextEditingController());
-              print("textBoxList===>>> ${textBoxList.value}");
-              break;
-
-            case "CHECKBOX-INPUT":
-            case 'CHECKBOX-DISPLAY':
-            case 'CHECKBOX-GROUPCHAT':
-            case 'CHECKBOX-INDIVIDUALCHAT':
-              checkBoxList.value = msgBody.data ?? [];
-              print("checkBoxList===>>> ${checkBoxList.value}");
-              break;
-
-            default:
-              print("Unknown msg_type: ${msgBody.msg_type}");
+            // Also add to individual lists based on msg_type
+            switch (msgBody.msg_type) {
+              case "OPTION-INPUT":
+              case 'OPTION-DISPLAY':
+              case 'OPTION-GROUPCHAT':
+              case 'OPTION-INDIVIDUALCHAT':
+                optionInputList.add(data);
+                break;
+              case "CHECKBOX-INPUT":
+              case 'CHECKBOX-DISPLAY':
+              case 'CHECKBOX-GROUPCHAT':
+              case 'CHECKBOX-INDIVIDUALCHAT':
+                checkBoxList.add(data);
+                break;
+              case "TEXTBOX-INPUT":
+              case 'TEXTBOX-DISPLAY':
+              case 'TEXTBOX-GROUPCHAT':
+              case 'TEXTBOX-INDIVIDUALCHAT':
+                textBoxList.add(data);
+                break;
+              case "TEXTAREA-INPUT":
+              case 'TEXTAREA-DISPLAY':
+              case 'TEXTAREA-GROUPCHAT':
+              case 'TEXTAREA-INDIVIDUALCHAT':
+                textAreaList.add(data);
+                break;
+              case "CAMERA-INPUT":
+              case 'CAMERA-DISPLAY':
+              case 'CAMERA-GROUPCHAT':
+              case 'CAMERA-INDIVIDUALCHAT':
+                cameraInputList.add(data);
+                break;
+              case "FILE-INPUT":
+              case 'FILE-DISPLAY':
+              case 'FILE-GROUPCHAT':
+              case 'FILE-INDIVIDUALCHAT':
+                fileInputList.add(data);
+                break;
+              case "IMAGE-INPUT":
+              case 'IMAGE-DISPLAY':
+              case 'IMAGE-GROUPCHAT':
+              case 'IMAGE-INDIVIDUALCHAT':
+                imageList.add(data);
+                break;
+              case "TEXT-INPUT":
+              case 'TEXT-DISPLAY':
+              case 'TEXT-GROUPCHAT':
+              case 'TEXT-INDIVIDUALCHAT':
+                textList.add(data);
+                break;
+              case "TITLE-INPUT":
+              case 'TITLE-DISPLAY':
+              case 'TITLE-GROUPCHAT':
+              case 'TITLE-INDIVIDUALCHAT':
+                titleList.add(data);
+                break;
+              case "YOUTUBE-INPUT":
+              case 'YOUTUBE-DISPLAY':
+              case 'YOUTUBE-GROUPCHAT':
+              case 'YOUTUBE-INDIVIDUALCHAT':
+                youtubeList.add(data);
+                break;
+              case "LINK-INPUT":
+              case 'LINK-DISPLAY':
+              case 'LINK-GROUPCHAT':
+              case 'LINK-INDIVIDUALCHAT':
+                linkList.add(data);
+                break;
+            }
           }
         }
+
+        // Sort allWidgetsList by ordersno
+        allWidgetsList.sort((a, b) => (a.ordersno ?? 0).compareTo(b.ordersno ?? 0));
+
+        // Initialize text controllers for textbox inputs
+        inputControllers =
+            List.generate(textBoxList.length, (index) => TextEditingController());
+
+        print("=== SORTED ALL WIDGETS LIST ===");
+        for (int i = 0; i < allWidgetsList.length; i++) {
+          print(
+              "$i: ${allWidgetsList[i].msg_type} - msg_body_id: ${allWidgetsList[i].msg_body_id} - ordersno: ${allWidgetsList[i].ordersno}");
+        }
+
+        print("=== INDIVIDUAL LISTS ===");
+        print("optionInputList length: ${optionInputList.length}");
+        print("checkBoxList length: ${checkBoxList.length}");
+        print("textBoxList length: ${textBoxList.length}");
+        print("textAreaList length: ${textAreaList.length}");
+        print("cameraInputList length: ${cameraInputList.length}");
+        print("fileInputList length: ${fileInputList.length}");
+
         if (isReply == 1) {
           await replyMsgApi(msgId, messageId);
         } else {
@@ -752,7 +911,6 @@ class DetailScreenController extends GetxController {
       update();
     });
   }
-
   // Future<void> updateAddImage(int index) async {
   //   final isConnected = await MyUtils.checkInternetConnectivity();
   //   if (!isConnected) return;
@@ -884,6 +1042,162 @@ class DetailScreenController extends GetxController {
     }
   }
 
+  // Future<void> sendReply() async {
+  //   if (!validateRequiredFields()) {
+  //     return; // Stop if validation fails
+  //   }
+  //   final isConnected = await MyUtils.checkInternetConnectivity();
+  //   if (!isConnected) return;
+  //
+  //   final client = ApiClient();
+  //   var mobileNo = await SecureStorage().readSecureData("mobile_no");
+  //
+  //   final filteredCheckBoxOptions = checkBoxOptions
+  //       .asMap()
+  //       .entries
+  //       .where((entry) => entry.value)
+  //       .map((entry) => entry.key)
+  //       .toList();
+  //
+  //   final selectedCheckboxMap = Map.fromIterable(
+  //     filteredCheckBoxOptions,
+  //     key: (item) => item.toString(),
+  //     value: (item) => true,
+  //   );
+  //
+  //   final selectedOptionMap = Map.fromIterable(
+  //     selectOptions.keys,
+  //     key: (item) => item.toString(),
+  //     value: (item) => selectOptions[item],
+  //   );
+  //
+  //   final allReplyBodies = <Map<String, dynamic>>[
+  //     ...List.generate(optionInputList.length, (index) {
+  //       final optionInputItem = optionInputList[index];
+  //       final selectedOption = selectedIndexMap[index]?.value;
+  //
+  //       final filteredSelectedOption = selectedOption != null
+  //           ? [
+  //               (optionInputItem.data_text?.options?[selectedOption!]?.option ?? "")
+  //                   .toString()
+  //             ]
+  //           : [""];
+  //
+  //       return {
+  //         "msg_body_id": optionInputItem.msg_body_id ?? 0,
+  //         "msg_type": "OPTION-INPUT",
+  //         "data_reply_text": selectedOption != null
+  //             ? "{\"selected\": ${jsonEncode(filteredSelectedOption)}}"
+  //             : "{}",
+  //       };
+  //     }),
+  //     ...List.generate(checkBoxList.length, (index) {
+  //       final checkBoxItem = checkBoxList[index];
+  //
+  //       final selectedValues = checkBoxItem.data_text?.options
+  //               ?.where((option) => option?.isSelect == true)
+  //               .map((option) => option?.option)
+  //               .toList() ??
+  //           [];
+  //
+  //       return {
+  //         "msg_body_id": checkBoxItem.msg_body_id,
+  //         "msg_type": "CHECKBOX-INPUT",
+  //         "data_reply_text": selectedValues.isNotEmpty
+  //             ? "{\"selected\":${jsonEncode(selectedValues)}}"
+  //             : "{}",
+  //       };
+  //     }),
+  //     ...List.generate(textBoxList.length, (index) {
+  //       final controller = inputControllers[index];
+  //       final textValue =
+  //           controller.text.isNotEmpty ? "{\"text\":\"${controller.text}\"}" : "{}";
+  //
+  //       final originalMsgBodyId = textBoxList[index].msg_body_id;
+  //
+  //       return {
+  //         "msg_body_id": originalMsgBodyId,
+  //         "msg_type": "TEXTBOX-INPUT",
+  //         "data_reply_text": textValue,
+  //       };
+  //     }),
+  //     ...List.generate(textAreaList.length, (index) {
+  //       final textArea = textAreaList[index];
+  //       final textValue = textArea.data_text?.text ?? '';
+  //
+  //       return {
+  //         "msg_body_id": textArea.msg_body_id,
+  //         "msg_type": "TEXTAREA-INPUT",
+  //         "data_reply_text": textValue.isNotEmpty ? "{\"text\":\"${textValue}\"}" : "{}",
+  //       };
+  //     }),
+  //     ...List.generate(cameraInputList.length, (index) {
+  //       final cameraItem = cameraInputList[index];
+  //       final imageUrl = imageUrls.length > index && imageUrls[index].isNotEmpty
+  //           ? imageUrls[index].first // or join all URLs if multiple images are supported
+  //           : '';
+  //
+  //       return {
+  //         "msg_body_id": cameraItem.msg_body_id,
+  //         "msg_type": "CAMERA-INPUT",
+  //         "data_reply_text":
+  //             imageUrl.isNotEmpty ? "{\"imageURIsave\":\"${imageUrl}\"}" : "{}",
+  //       };
+  //     }),
+  //     ...List.generate(fileInputList.length, (index) {
+  //       final fileItem = fileInputList[index];
+  //       final fileUrl = fileUrls.length > index ? fileUrls[index] : '';
+  //       return {
+  //         "msg_body_id": fileItem.msg_body_id,
+  //         "msg_type": "FILE-INPUT",
+  //         "data_reply_text":
+  //             fileUrl.isNotEmpty ? "{\"imageURIsave\":\"${fileUrl}\"}" : "{}",
+  //       };
+  //     }),
+  //   ];
+  //
+  //   final filteredReplyBodies = allReplyBodies
+  //       .where((reply) =>
+  //           reply['data_reply_text'] != "{}" &&
+  //           reply['data_reply_text'] != "{\"selected\":}")
+  //       .toList();
+  //
+  //   final request = {
+  //     "msg_id": msgId,
+  //     "mobile_no": mobileNo,
+  //     "student_main_id": studentMainId,
+  //     "sended_msg_id": messageId,
+  //     "student_number": studentNumber,
+  //     "replyBodies": filteredReplyBodies,
+  //   };
+  //
+  //   print("sending data request---${request}");
+  //
+  //
+  //   try {
+  //     var loginToken = await SecureStorage().readSecureData("token");
+  //     print("sending data---${filteredReplyBodies}");
+  //     print("sending data request---${request}");
+  //
+  //     // PRINT THE REQUEST HERE
+  //     print("SEND REPLY REQUEST: ${jsonEncode(request)}");
+  //     final response = await client.sendReply(request, "Bearer $loginToken");
+  //
+  //     if (response != null && response.status == true) {
+  //       isSubmit.value = false;
+  //       detailMsg(msgId!, messageId!);
+  //
+  //       print("submit===>\${isSubmit.value}");
+  //       print("Message sent successfully!");
+  //       MyUtils.showToast(message: "Message sent successfully!");
+  //     } else {
+  //       print("Failed to send message: \${response?.message ?? 'No response'}");
+  //     }
+  //   } catch (e, stacktrace) {
+  //     print("Error sending message: $e,$stacktrace");
+  //   }
+  // }
+
   Future<void> sendReply() async {
     if (!validateRequiredFields()) {
       return; // Stop if validation fails
@@ -894,113 +1208,198 @@ class DetailScreenController extends GetxController {
     final client = ApiClient();
     var mobileNo = await SecureStorage().readSecureData("mobile_no");
 
-    final filteredCheckBoxOptions = checkBoxOptions
-        .asMap()
-        .entries
-        .where((entry) => entry.value)
-        .map((entry) => entry.key)
-        .toList();
+    // Create a map to store data for each msg_body_id for quick lookup
+    Map<int, Map<String, dynamic>> replyDataMap = {};
 
-    final selectedCheckboxMap = Map.fromIterable(
-      filteredCheckBoxOptions,
-      key: (item) => item.toString(),
-      value: (item) => true,
-    );
+    print("=== PROCESSING WIDGETS IN ORDER ===");
 
-    final selectedOptionMap = Map.fromIterable(
-      selectOptions.keys,
-      key: (item) => item.toString(),
-      value: (item) => selectOptions[item],
-    );
+    // Process widgets in the correct order from allWidgetsList
+    for (int i = 0; i < allWidgetsList.length; i++) {
+      final widget = allWidgetsList[i];
+      print("Processing widget: ${widget.msg_type} - msg_body_id: ${widget.msg_body_id}");
 
-    final allReplyBodies = <Map<String, dynamic>>[
-      ...List.generate(optionInputList.length, (index) {
-        final optionInputItem = optionInputList[index];
-        final selectedOption = selectedIndexMap[index]?.value;
+      switch (widget.msg_type) {
+        case 'OPTION-INPUT':
+          // Find the widget in optionInputList by msg_body_id
+          final optionIndex = optionInputList
+              .indexWhere((item) => item.msg_body_id == widget.msg_body_id);
+          print("OPTION-INPUT: Found at index $optionIndex");
 
-        final filteredSelectedOption = selectedOption != null ? [
-          (optionInputItem.data_text?.options?[selectedOption!]?.option ?? "").toString()
-        ] : [""];
+          if (optionIndex != -1) {
+            final optionWidget = optionInputList[optionIndex];
+            final selectedIndex = selectedIndexMap[optionIndex]?.value;
 
+            if (selectedIndex != null) {
+              final selectedOption =
+                  optionWidget.data_text?.options?[selectedIndex]?.option ?? '';
+              if (selectedOption.isNotEmpty) {
+                replyDataMap[widget.msg_body_id ?? 0] = {
+                  'msg_body_id': widget.msg_body_id,
+                  'msg_type': widget.msg_type,
+                  'data_reply_text': jsonEncode({
+                    'selected': [selectedOption]
+                  })
+                };
+                print("OPTION-INPUT: Added reply data: $selectedOption");
+              }
+            }
+          } else {
+            print("OPTION-INPUT: Widget not found in optionInputList");
+          }
+          break;
 
-        return {
-          "msg_body_id": optionInputItem.msg_body_id ?? 0,
-          "msg_type": "OPTION-INPUT",
-          "data_reply_text": selectedOption != null
-              ? "{\"selected\": ${jsonEncode(filteredSelectedOption)}}"
-              : "{}",
-        };
-      }),
-      ...List.generate(checkBoxList.length, (index) {
-        final checkBoxItem = checkBoxList[index];
+        case 'CHECKBOX-INPUT':
+          // Find the widget in checkBoxList by msg_body_id
+          final checkboxIndex =
+              checkBoxList.indexWhere((item) => item.msg_body_id == widget.msg_body_id);
+          print("CHECKBOX-INPUT: Found at index $checkboxIndex");
 
-        final selectedValues = checkBoxItem.data_text?.options
-            ?.where((option) => option?.isSelect == true)
-            .map((option) => option?.option)
-            .toList() ??
-            [];
+          if (checkboxIndex != -1) {
+            final checkboxWidget = checkBoxList[checkboxIndex];
+            final selectedOptions = checkboxWidget.data_text?.options
+                    ?.where((option) => option?.isSelect == true)
+                    .map((option) => option?.option ?? '')
+                    .toList() ??
+                [];
 
-        return {
-          "msg_body_id": checkBoxItem.msg_body_id,
-          "msg_type": "CHECKBOX-INPUT",
-          "data_reply_text": selectedValues.isNotEmpty
-              ? "{\"selected\":${jsonEncode(selectedValues)}}"
-              : "{}",
-        };
-      }),
-      ...List.generate(textBoxList.length, (index) {
-        final controller = inputControllers[index];
-        final textValue =
-        controller.text.isNotEmpty ? "{\"text\":\"${controller.text}\"}" : "{}";
+            if (selectedOptions.isNotEmpty) {
+              replyDataMap[widget.msg_body_id ?? 0] = {
+                'msg_body_id': widget.msg_body_id,
+                'msg_type': widget.msg_type,
+                'data_reply_text': jsonEncode({'selected': selectedOptions})
+              };
+              print("CHECKBOX-INPUT: Added reply data: $selectedOptions");
+            }
+          } else {
+            print("CHECKBOX-INPUT: Widget not found in checkBoxList");
+          }
+          break;
 
-        final originalMsgBodyId = textBoxList[index].msg_body_id;
+        case 'TEXTBOX-INPUT':
+          // Find the widget in textBoxList by msg_body_id
+          final textboxIndex =
+              textBoxList.indexWhere((item) => item.msg_body_id == widget.msg_body_id);
+          print("TEXTBOX-INPUT: Found at index $textboxIndex");
 
-        return {
-          "msg_body_id": originalMsgBodyId,
-          "msg_type": "TEXTBOX-INPUT",
-          "data_reply_text": textValue,
-        };
-      }),
-      ...List.generate(textAreaList.length, (index) {
-        final textArea = textAreaList[index];
-        final textValue = textArea.data_text?.text ?? '';
+          if (textboxIndex != -1) {
+            final textboxWidget = textBoxList[textboxIndex];
+            final text = inputControllers.length > textboxIndex
+                ? inputControllers[textboxIndex].text
+                : '';
 
-        return {
-          "msg_body_id": textArea.msg_body_id,
-          "msg_type": "TEXTAREA-INPUT",
-          "data_reply_text": textValue.isNotEmpty ? "{\"text\":\"${textValue}\"}" : "{}",
-        };
-      }),
-      ...List.generate(cameraInputList.length, (index) {
-        final cameraItem = cameraInputList[index];
-        final imageUrl = imageUrls.length > index && imageUrls[index].isNotEmpty
-            ? imageUrls[index].first // or join all URLs if multiple images are supported
-            : '';
+            if (text.isNotEmpty) {
+              replyDataMap[widget.msg_body_id ?? 0] = {
+                'msg_body_id': widget.msg_body_id,
+                'msg_type': widget.msg_type,
+                'data_reply_text': jsonEncode({'text': text})
+              };
+              print("TEXTBOX-INPUT: Added reply data: $text");
+            }
+          } else {
+            print("TEXTBOX-INPUT: Widget not found in textBoxList");
+          }
+          break;
 
-        return {
-          "msg_body_id": cameraItem.msg_body_id,
-          "msg_type": "CAMERA-INPUT",
-          "data_reply_text":
-          imageUrl.isNotEmpty ? "{\"imageURIsave\":\"${imageUrl}\"}" : "{}",
-        };
-      }),
-      ...List.generate(fileInputList.length, (index) {
-        final fileItem = fileInputList[index];
-        final fileUrl = fileUrls.length > index ? fileUrls[index] : '';
-        return {
-          "msg_body_id": fileItem.msg_body_id,
-          "msg_type": "FILE-INPUT",
-          "data_reply_text":
-              fileUrl.isNotEmpty ? "{\"imageURIsave\":\"${fileUrl}\"}" : "{}",
-        };
-      }),
-    ];
+        case 'TEXTAREA-INPUT':
+          // Find the widget in textAreaList by msg_body_id
+          final textareaIndex =
+              textAreaList.indexWhere((item) => item.msg_body_id == widget.msg_body_id);
+          print("TEXTAREA-INPUT: Found at index $textareaIndex");
 
-    final filteredReplyBodies = allReplyBodies
-        .where((reply) =>
-            reply['data_reply_text'] != "{}" &&
-            reply['data_reply_text'] != "{\"selected\":}")
-        .toList();
+          if (textareaIndex != -1) {
+            final textareaWidget = textAreaList[textareaIndex];
+            final text = textareaWidget.data_text?.text ?? '';
+
+            if (text.isNotEmpty) {
+              replyDataMap[widget.msg_body_id ?? 0] = {
+                'msg_body_id': widget.msg_body_id,
+                'msg_type': widget.msg_type,
+                'data_reply_text': jsonEncode({'text': text})
+              };
+              print("TEXTAREA-INPUT: Added reply data: $text");
+            }
+          } else {
+            print("TEXTAREA-INPUT: Widget not found in textAreaList");
+          }
+          break;
+
+        case 'CAMERA-INPUT':
+          // Find the widget in cameraInputList by msg_body_id
+          final cameraIndex = cameraInputList
+              .indexWhere((item) => item.msg_body_id == widget.msg_body_id);
+          print("CAMERA-INPUT: Found at index $cameraIndex");
+
+          if (cameraIndex != -1) {
+            final cameraWidget = cameraInputList[cameraIndex];
+            final imageUrl =
+                imageUrls.length > cameraIndex && imageUrls[cameraIndex].isNotEmpty
+                    ? imageUrls[cameraIndex].first
+                    : '';
+
+            if (imageUrl.isNotEmpty) {
+              replyDataMap[widget.msg_body_id ?? 0] = {
+                'msg_body_id': widget.msg_body_id,
+                'msg_type': widget.msg_type,
+                'data_reply_text': jsonEncode({'imageURIsave': imageUrl})
+              };
+              print("CAMERA-INPUT: Added reply data: $imageUrl");
+            }
+          } else {
+            print("CAMERA-INPUT: Widget not found in cameraInputList");
+          }
+          break;
+
+        case 'FILE-INPUT':
+          // Find the widget in fileInputList by msg_body_id
+          final fileIndex =
+              fileInputList.indexWhere((item) => item.msg_body_id == widget.msg_body_id);
+          print("FILE-INPUT: Found at index $fileIndex");
+
+          if (fileIndex != -1) {
+            final fileWidget = fileInputList[fileIndex];
+            final fileUrl = fileUrls.length > fileIndex ? fileUrls[fileIndex] : '';
+
+            if (fileUrl.isNotEmpty) {
+              replyDataMap[widget.msg_body_id ?? 0] = {
+                'msg_body_id': widget.msg_body_id,
+                'msg_type': widget.msg_type,
+                'data_reply_text': jsonEncode({'imageURIsave': fileUrl})
+              };
+              print("FILE-INPUT: Added reply data: $fileUrl");
+            }
+          } else {
+            print("FILE-INPUT: Widget not found in fileInputList");
+          }
+          break;
+
+        case 'TITLE-INPUT':
+        case 'TEXT-INPUT':
+        case 'LINK-INPUT':
+        case 'YOUTUBE-INPUT':
+        case 'IMAGE-INPUT':
+          // These are display-only widgets, no reply needed
+          print("${widget.msg_type}: Display-only widget, skipping");
+          break;
+      }
+    }
+
+    print("=== REPLY DATA MAP ===");
+    replyDataMap.forEach((key, value) {
+      print("$key: $value");
+    });
+
+    // Convert map to list in the correct order
+    List<Map<String, dynamic>> replyBodies = [];
+    for (final widget in allWidgetsList) {
+      if (replyDataMap.containsKey(widget.msg_body_id)) {
+        replyBodies.add(replyDataMap[widget.msg_body_id]!);
+      }
+    }
+
+    print("=== FINAL REPLY BODIES ===");
+    for (int i = 0; i < replyBodies.length; i++) {
+      print("$i: ${replyBodies[i]}");
+    }
 
     final request = {
       "msg_id": msgId,
@@ -1008,31 +1407,27 @@ class DetailScreenController extends GetxController {
       "student_main_id": studentMainId,
       "sended_msg_id": messageId,
       "student_number": studentNumber,
-      "replyBodies": filteredReplyBodies,
+      "replyBodies": replyBodies,
     };
+
+    print("sending data request---$request");
 
     try {
       var loginToken = await SecureStorage().readSecureData("token");
-      print("sending data---${filteredReplyBodies}");
-      print("sending data request---${request}");
-
-
-      // PRINT THE REQUEST HERE
-      print("SEND REPLY REQUEST: ${jsonEncode(request)}");
       final response = await client.sendReply(request, "Bearer $loginToken");
 
       if (response != null && response.status == true) {
         isSubmit.value = false;
         detailMsg(msgId!, messageId!);
-
-        print("submit===>\${isSubmit.value}");
         print("Message sent successfully!");
-        MyUtils.showToast(message: "Message sent successfully!");
+        Get.snackbar("Success", "Message sent successfully!");
       } else {
-        print("Failed to send message: \${response?.message ?? 'No response'}");
+        print("Failed to send message: ${response?.message ?? 'No response'}");
+        Get.snackbar("Error", "Failed to send message");
       }
     } catch (e, stacktrace) {
       print("Error sending message: $e,$stacktrace");
+      Get.snackbar("Error", "Failed to send message");
     }
   }
 
@@ -1044,7 +1439,6 @@ class DetailScreenController extends GetxController {
       final item = optionInputList[i];
       if (item.is_reply_required == 1) {
         if (!selectedIndexMap.containsKey(i) || selectedIndexMap[i]?.value == null) {
-
           hasErrors = true;
           break;
 
@@ -1059,14 +1453,14 @@ class DetailScreenController extends GetxController {
       }
     }
 
-    if (!hasErrors){
+    if (!hasErrors) {
       // Validate Checkbox Inputs
       for (int i = 0; i < checkBoxList.length; i++) {
         final item = checkBoxList[i];
         if (item.is_reply_required == 1) {
-          final hasSelection = item.data_text?.options?.any((option) => option?.isSelect == true) ?? false;
+          final hasSelection =
+              item.data_text?.options?.any((option) => option?.isSelect == true) ?? false;
           if (!hasSelection) {
-
             hasErrors = true;
             break;
 
@@ -1082,13 +1476,12 @@ class DetailScreenController extends GetxController {
       }
     }
 
-    if(!hasErrors){
+    if (!hasErrors) {
       // Validate TextBox Inputs
       for (int i = 0; i < textBoxList.length; i++) {
         final item = textBoxList[i];
         if (item.is_reply_required == 1) {
           if (inputControllers[i].text.isEmpty) {
-
             hasErrors = true;
             break;
 
@@ -1104,14 +1497,12 @@ class DetailScreenController extends GetxController {
       }
     }
 
-
-    if (!hasErrors){
+    if (!hasErrors) {
       // Validate TextArea Inputs
       for (int i = 0; i < textAreaList.length; i++) {
         final item = textAreaList[i];
         if (item.is_reply_required == 1) {
           if ((item.data_text?.text ?? '').isEmpty) {
-
             hasErrors = true;
             break;
 
@@ -1127,13 +1518,12 @@ class DetailScreenController extends GetxController {
       }
     }
 
-    if (!hasErrors){
+    if (!hasErrors) {
       // Validate File Inputs
       for (int i = 0; i < fileInputList.length; i++) {
         final item = fileInputList[i];
         if (item.is_reply_required == 1) {
           if (fileUrls.length <= i || fileUrls[i].isEmpty) {
-
             hasErrors = true;
             break;
 
@@ -1149,14 +1539,12 @@ class DetailScreenController extends GetxController {
       }
     }
 
-
-    if (!hasErrors){
+    if (!hasErrors) {
       // Validate Camera Inputs
       for (int i = 0; i < cameraInputList.length; i++) {
         final item = cameraInputList[i];
         if (item.is_reply_required == 1) {
           if (imageUrls.length <= i || imageUrls[i].isEmpty) {
-
             hasErrors = true;
             break;
 
@@ -1185,7 +1573,6 @@ class DetailScreenController extends GetxController {
       );
       return false;
     }
-
 
     return true;
   }

@@ -38,20 +38,75 @@ part './app_routes.dart';
 abstract class AppPages {
   // static const initialRoute = Routes.splashScreen;
   static final routes = [
-    GetPage(name: Routes.eMessanger, page: () => EmessengerScreen(), binding: EmessengerBinding(), transition: Transition.fade, transitionDuration: const Duration(milliseconds: 260)),
-    GetPage(name: Routes.splashScreen, page: () => SplashScreen(), binding: SplashScreenBinding(), transition: Transition.fade, transitionDuration: const Duration(milliseconds: 260)),
-    GetPage(name: Routes.login, page: () => LoginScreen(), binding: LoginBindings(), transition: Transition.fade, transitionDuration: const Duration(milliseconds: 260)),
-    GetPage(name: Routes.otp, page: () => OtpPage(), binding: OtpBindings(), transition: Transition.fade, transitionDuration: const Duration(milliseconds: 260)),
-    GetPage(name: Routes.welcomePage, page: () => WelcomePage(), binding: WelcomePageBindings(), transition: Transition.fade, transitionDuration: const Duration(milliseconds: 260)),
-    GetPage(name: Routes.dashboard, page: () => DashboardScreen(), binding: DashboardBinding(), transition: Transition.fade, transitionDuration: const Duration(milliseconds: 260)),
-    GetPage(name: Routes.home, page: () => HomeScreen(), binding: HomeBinding(), transition: Transition.fade, transitionDuration: const Duration(milliseconds: 260)),
-    GetPage(name: Routes.profile, page: () => ProfileScreen(), binding: ProfileBinding(), transition: Transition.fade, transitionDuration: const Duration(milliseconds: 260)),
-    GetPage(name: Routes.feePage, page: () => FeeScreen(), binding: FeeBinding(), transition: Transition.fade, transitionDuration: const Duration(milliseconds: 260)),
-    GetPage(name: Routes.viewIDPage, page: () => ViewIdScreen(), binding: ViewIDBinding(), transition: Transition.fade, transitionDuration: const Duration(milliseconds: 260)),
-    GetPage(name: Routes.pdfViewer, page: () => MyPdfViewer(), binding: PdfBinding(), transition: Transition.fade, transitionDuration: const Duration(milliseconds: 260)),
+    GetPage(
+        name: Routes.eMessanger,
+        page: () => EmessengerScreen(),
+        binding: EmessengerBinding(),
+        transition: Transition.fade,
+        transitionDuration: const Duration(milliseconds: 260)),
+    GetPage(
+        name: Routes.splashScreen,
+        page: () => SplashScreen(),
+        binding: SplashScreenBinding(),
+        transition: Transition.fade,
+        transitionDuration: const Duration(milliseconds: 260)),
+    GetPage(
+        name: Routes.login,
+        page: () => LoginScreen(),
+        binding: LoginBindings(),
+        transition: Transition.fade,
+        transitionDuration: const Duration(milliseconds: 260)),
+    GetPage(
+        name: Routes.otp,
+        page: () => OtpPage(),
+        binding: OtpBindings(),
+        transition: Transition.fade,
+        transitionDuration: const Duration(milliseconds: 260)),
+    GetPage(
+        name: Routes.welcomePage,
+        page: () => WelcomePage(),
+        binding: WelcomePageBindings(),
+        transition: Transition.fade,
+        transitionDuration: const Duration(milliseconds: 260)),
+    GetPage(
+        name: Routes.dashboard,
+        page: () => DashboardScreen(),
+        binding: DashboardBinding(),
+        transition: Transition.fade,
+        transitionDuration: const Duration(milliseconds: 260)),
+    GetPage(
+        name: Routes.home,
+        page: () => HomeScreen(),
+        binding: HomeBinding(),
+        transition: Transition.fade,
+        transitionDuration: const Duration(milliseconds: 260)),
+    GetPage(
+        name: Routes.profile,
+        page: () => ProfileScreen(),
+        binding: ProfileBinding(),
+        transition: Transition.fade,
+        transitionDuration: const Duration(milliseconds: 260)),
+    GetPage(
+        name: Routes.feePage,
+        page: () => FeeScreen(),
+        binding: FeeBinding(),
+        transition: Transition.fade,
+        transitionDuration: const Duration(milliseconds: 260)),
+    GetPage(
+        name: Routes.viewIDPage,
+        page: () => ViewIdScreen(),
+        binding: ViewIDBinding(),
+        transition: Transition.fade,
+        transitionDuration: const Duration(milliseconds: 260)),
+    GetPage(
+        name: Routes.pdfViewer,
+        page: () => MyPdfViewer(),
+        binding: PdfBinding(),
+        transition: Transition.fade,
+        transitionDuration: const Duration(milliseconds: 260)),
     GetPage(
       name: Routes.detailScreen,
-      page: () => DetailScreen(),
+      page: () => DetailScreenNew(),
       //page: () => DetailScreenPage(),
       binding: DetailScreenBindings(),
     ),
@@ -65,7 +120,10 @@ abstract class AppPages {
       page: () => IndividualChatScreen(),
       binding: IndividualChatBinding(),
     ),
-    GetPage(name: Routes.webViewScreen, page: () => WebViewScreen(), binding: WebViewBinding()),
+    GetPage(
+        name: Routes.webViewScreen,
+        page: () => WebViewScreen(),
+        binding: WebViewBinding()),
     GetPage(name: Routes.support, page: () => SupportScreen(), binding: SupportBinding()),
   ];
 }
