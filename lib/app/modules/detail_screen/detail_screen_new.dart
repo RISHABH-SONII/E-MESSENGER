@@ -1465,7 +1465,7 @@ class DetailScreenNew extends StatelessWidget {
 
                       // Add image button
                       Visibility(
-                        visible: !isReadOnly && !hasUploadedImages,
+                        visible: !isReadOnly && !hasUploadedImages && !hasLocalImages,
                         child: GestureDetector(
                           onTap: () async {
                             await controller.pickImage(context, index);
