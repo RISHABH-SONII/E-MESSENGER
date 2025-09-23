@@ -18,213 +18,218 @@ class DetailScreenNew extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        leading: IconButton(
-            onPressed: Get.back,
-            icon: const Icon(
-              Icons.arrow_back_ios_new,
-              size: 18,
-            )),
-        title: //Text('Details'),
-            Text('${controller.scholorNo} - ${controller.studentName}',
-                style: AppFonts.IbmPlexSans.copyWith(
-                    fontSize: 19,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.DarkGrey)),
-        centerTitle: false,
-      ),
-      body: Obx(
-        () => controller.showLoader.value
-            ? const Center(
-                child: CircularProgressIndicator(),
-              )
-            : SingleChildScrollView(
-                child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Padding(
-                      padding:
-                          const EdgeInsets.only(left: 18.0, top: 10, right: 18),
-                      child: Text(
-                        controller.msgItem?.msg_detail?.subject_text ?? "",
-                        style: AppFonts.IbmPlexSans.copyWith(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.Blue,
-                        ),
-                      )),
-                  const SizedBox(height: 5),
-                  controller.msgItem == null
-                      ? const SizedBox.shrink()
-                      : Padding(
-                          padding: const EdgeInsets.only(
-                              left: 18.0, bottom: 5, right: 18),
-                          child: Text(
-                            'Show Up to: ${controller.formatDate(controller.msgItem?.msg_detail?.show_upto ?? "")}',
-                            //'Show upto',
-                            style: AppFonts.PublicaSans.copyWith(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w300,
-                              color: AppColors.grey,
-                            ),
-                          )),
-                  ...controller.allWidgetsList.map(
-                    (item) {
-                      switch (item.msg_type) {
-                        case "TEXTAREA-INPUT":
-                        case 'TEXTAREA-DISPLAY':
-                        case 'TEXTAREA-GROUPCHAT':
-                        case 'TEXTAREA-INDIVIDUALCHAT':
-                          return buildTextAreaInput(context, item);
-
-                        case "LINK-INPUT":
-                        case 'LINK-DISPLAY':
-                        case 'LINK-GROUPCHAT':
-                        case 'LINK-INDIVIDUALCHAT':
-                          return buildLinkItem(context, item);
-
-                        case "OPTION-INPUT":
-                        case 'OPTION-DISPLAY':
-                        case 'OPTION-GROUPCHAT':
-                        case 'OPTION-INDIVIDUALCHAT':
-                          return buildOptionInputItem(context, item);
-
-                        case "TEXT-INPUT":
-                        case 'TEXT-DISPLAY':
-                        case 'TEXT-GROUPCHAT':
-                        case 'TEXT-INDIVIDUALCHAT':
-                          return buildTextItem(context, item);
-
-                        case "TITLE-INPUT":
-                        case 'TITLE-DISPLAY':
-                        case 'TITLE-GROUPCHAT':
-                        case 'TITLE-INDIVIDUALCHAT':
-                          return buildTitleItem(context, item);
-
-                        case "IMAGE-INPUT":
-                        case 'IMAGE-DISPLAY':
-                        case 'IMAGE-GROUPCHAT':
-                        case 'IMAGE-INDIVIDUALCHAT':
-                          return buildImageItem(context, item);
-
-                        case "FILE-INPUT":
-                        case 'FILE-DISPLAY':
-                        case 'FILE-GROUPCHAT':
-                        case 'FILE-INDIVIDUALCHAT':
-                          return buildFileInput(context, item);
-
-                        case "YOUTUBE-INPUT":
-                        case 'YOUTUBE-DISPLAY':
-                        case 'YOUTUBE-GROUPCHAT':
-                        case 'YOUTUBE-INDIVIDUALCHAT':
-                          return buildYoutubeItem(context, item);
-
-                        case "CHECKBOX-INPUT":
-                        case 'CHECKBOX-DISPLAY':
-                        case 'CHECKBOX-GROUPCHAT':
-                        case 'CHECKBOX-INDIVIDUALCHAT':
-                          return buildCheckboxItem(context, item);
-
-                        case "CAMERA-INPUT":
-                        case 'CAMERA-DISPLAY':
-                        case 'CAMERA-GROUPCHAT':
-                        case 'CAMERA-INDIVIDUALCHAT':
-                          return buildCameraInput(context, item);
-
-                        case "TEXTBOX-INPUT":
-                        case 'TEXTBOX-DISPLAY':
-                        case 'TEXTBOX-GROUPCHAT':
-                        case 'TEXTBOX-INDIVIDUALCHAT':
-                          return buildTextbox(context, item);
-
-                        default:
-                          return const SizedBox.shrink();
-                      }
-                    },
-                  ),
-
-                  // controller.linkList != null && controller.linkList.isNotEmpty
-                  //     ? buildLinkItem(context)
-                  //     : const SizedBox.shrink(),
-                  // controller.titleList != null && controller.titleList.isNotEmpty
-                  //     ? buildTitleItem(context)
-                  //     : const SizedBox.shrink(),
-                  // controller.textList != null && controller.textList.isNotEmpty
-                  //     ? buildTextItem(context)
-                  //     : const SizedBox.shrink(),
-                  // controller.youtubeList != null && controller.youtubeList.isNotEmpty
-                  //     ? buildYoutubeItem(context)
-                  //     : const SizedBox.shrink(),
-                  // controller.imageList != null && controller.imageList.isNotEmpty
-                  //     ? buildImageItem(context)
-                  //     : const SizedBox.shrink(),
-                  // controller.checkBoxList != null && controller.checkBoxList.isNotEmpty
-                  //     ? buildCheckboxItem(context)
-                  //     : const SizedBox.shrink(),
-                  // controller.optionInputList != null &&
-                  //         controller.optionInputList.isNotEmpty
-                  //     ? buildOptionInputItem(context)
-                  //     : const SizedBox.shrink(),
-                  // controller.textBoxList != null && controller.textBoxList.isNotEmpty
-                  //     ? buildTextbox(context)
-                  //     : const SizedBox.shrink(),
-                  // controller.textAreaList != null && controller.textAreaList.isNotEmpty
-                  //     ? buildTextAreaInput(context)
-                  //     : const SizedBox.shrink(),
-                  // controller.cameraInputList != null &&
-                  //         controller.cameraInputList.isNotEmpty
-                  //     ? buildCameraInput(context)
-                  //     : const SizedBox.shrink(),
-                  // controller.fileInputList != null && controller.fileInputList.isNotEmpty
-                  //     ? buildFileInput(context)
-                  //     : const SizedBox.shrink(),
-
-                  /// send button
-                  controller.msgItem?.msg_detail?.is_reply_required_any == 1
-                      ? Obx(
-                          () => controller.showLoader.value
-                              ? const Center(child: CircularProgressIndicator())
-                              : Container(
-                                  child: Padding(
-                                      padding: const EdgeInsets.only(
-                                          bottom: 70.0, left: 20, right: 20),
-                                      child: ElevatedButton(
-                                        onPressed: controller
-                                                .isFormReadOnly.value
-                                            ? null
-                                            : () {
-                                                if (controller.isReply == 0) {
-                                                  controller.sendReply();
-                                                }
-                                              },
-                                        style: ElevatedButton.styleFrom(
-                                            backgroundColor:
-                                                controller.isFormReadOnly.value
-                                                    ? Colors.grey
-                                                    : (controller.isReply == 0
-                                                        ? AppColors.red
-                                                        : Colors.grey)),
-                                        child: Text(
-                                          controller.isFormReadOnly.value
-                                              ? 'Already Submitted'
-                                              : 'Send Reply',
-                                          style: AppFonts.IbmPlexSans.copyWith(
-                                              color: Colors.white,
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w600),
-                                        ),
-                                      )),
-                                ),
-                        )
-                      : Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: Container(height: 1),
-                        )
-                ],
+    return GestureDetector(
+      onTap: () {
+        FocusScope.of(context).requestFocus(new FocusNode());
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          leading: IconButton(
+              onPressed: Get.back,
+              icon: const Icon(
+                Icons.arrow_back_ios_new,
+                size: 18,
               )),
+          title: //Text('Details'),
+              Text('${controller.scholorNo} - ${controller.studentName}',
+                  style: AppFonts.IbmPlexSans.copyWith(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.DarkGrey)),
+          centerTitle: false,
+        ),
+        body: Obx(
+          () => controller.showLoader.value
+              ? const Center(
+                  child: CircularProgressIndicator(),
+                )
+              : SingleChildScrollView(
+                  child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Padding(
+                        padding:
+                            const EdgeInsets.only(left: 18.0, top: 10, right: 18),
+                        child: Text(
+                          controller.msgItem?.msg_detail?.subject_text ?? "",
+                          style: AppFonts.IbmPlexSans.copyWith(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.Blue,
+                          ),
+                        )),
+                    const SizedBox(height: 5),
+                    controller.msgItem == null
+                        ? const SizedBox.shrink()
+                        : Padding(
+                            padding: const EdgeInsets.only(
+                                left: 18.0, bottom: 5, right: 18),
+                            child: Text(
+                              'Show Up to: ${controller.formatDate(controller.msgItem?.msg_detail?.show_upto ?? "")}',
+                              //'Show upto',
+                              style: AppFonts.PublicaSans.copyWith(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w300,
+                                color: AppColors.grey,
+                              ),
+                            )),
+                    ...controller.allWidgetsList.map(
+                      (item) {
+                        switch (item.msg_type) {
+                          case "TEXTAREA-INPUT":
+                          case 'TEXTAREA-DISPLAY':
+                          case 'TEXTAREA-GROUPCHAT':
+                          case 'TEXTAREA-INDIVIDUALCHAT':
+                            return buildTextAreaInput(context, item);
+
+                          case "LINK-INPUT":
+                          case 'LINK-DISPLAY':
+                          case 'LINK-GROUPCHAT':
+                          case 'LINK-INDIVIDUALCHAT':
+                            return buildLinkItem(context, item);
+
+                          case "OPTION-INPUT":
+                          case 'OPTION-DISPLAY':
+                          case 'OPTION-GROUPCHAT':
+                          case 'OPTION-INDIVIDUALCHAT':
+                            return buildOptionInputItem(context, item);
+
+                          case "TEXT-INPUT":
+                          case 'TEXT-DISPLAY':
+                          case 'TEXT-GROUPCHAT':
+                          case 'TEXT-INDIVIDUALCHAT':
+                            return buildTextItem(context, item);
+
+                          case "TITLE-INPUT":
+                          case 'TITLE-DISPLAY':
+                          case 'TITLE-GROUPCHAT':
+                          case 'TITLE-INDIVIDUALCHAT':
+                            return buildTitleItem(context, item);
+
+                          case "IMAGE-INPUT":
+                          case 'IMAGE-DISPLAY':
+                          case 'IMAGE-GROUPCHAT':
+                          case 'IMAGE-INDIVIDUALCHAT':
+                            return buildImageItem(context, item);
+
+                          case "FILE-INPUT":
+                          case 'FILE-DISPLAY':
+                          case 'FILE-GROUPCHAT':
+                          case 'FILE-INDIVIDUALCHAT':
+                            return buildFileInput(context, item);
+
+                          case "YOUTUBE-INPUT":
+                          case 'YOUTUBE-DISPLAY':
+                          case 'YOUTUBE-GROUPCHAT':
+                          case 'YOUTUBE-INDIVIDUALCHAT':
+                            return buildYoutubeItem(context, item);
+
+                          case "CHECKBOX-INPUT":
+                          case 'CHECKBOX-DISPLAY':
+                          case 'CHECKBOX-GROUPCHAT':
+                          case 'CHECKBOX-INDIVIDUALCHAT':
+                            return buildCheckboxItem(context, item);
+
+                          case "CAMERA-INPUT":
+                          case 'CAMERA-DISPLAY':
+                          case 'CAMERA-GROUPCHAT':
+                          case 'CAMERA-INDIVIDUALCHAT':
+                            return buildCameraInput(context, item);
+
+                          case "TEXTBOX-INPUT":
+                          case 'TEXTBOX-DISPLAY':
+                          case 'TEXTBOX-GROUPCHAT':
+                          case 'TEXTBOX-INDIVIDUALCHAT':
+                            return buildTextbox(context, item);
+
+                          default:
+                            return const SizedBox.shrink();
+                        }
+                      },
+                    ),
+
+                    // controller.linkList != null && controller.linkList.isNotEmpty
+                    //     ? buildLinkItem(context)
+                    //     : const SizedBox.shrink(),
+                    // controller.titleList != null && controller.titleList.isNotEmpty
+                    //     ? buildTitleItem(context)
+                    //     : const SizedBox.shrink(),
+                    // controller.textList != null && controller.textList.isNotEmpty
+                    //     ? buildTextItem(context)
+                    //     : const SizedBox.shrink(),
+                    // controller.youtubeList != null && controller.youtubeList.isNotEmpty
+                    //     ? buildYoutubeItem(context)
+                    //     : const SizedBox.shrink(),
+                    // controller.imageList != null && controller.imageList.isNotEmpty
+                    //     ? buildImageItem(context)
+                    //     : const SizedBox.shrink(),
+                    // controller.checkBoxList != null && controller.checkBoxList.isNotEmpty
+                    //     ? buildCheckboxItem(context)
+                    //     : const SizedBox.shrink(),
+                    // controller.optionInputList != null &&
+                    //         controller.optionInputList.isNotEmpty
+                    //     ? buildOptionInputItem(context)
+                    //     : const SizedBox.shrink(),
+                    // controller.textBoxList != null && controller.textBoxList.isNotEmpty
+                    //     ? buildTextbox(context)
+                    //     : const SizedBox.shrink(),
+                    // controller.textAreaList != null && controller.textAreaList.isNotEmpty
+                    //     ? buildTextAreaInput(context)
+                    //     : const SizedBox.shrink(),
+                    // controller.cameraInputList != null &&
+                    //         controller.cameraInputList.isNotEmpty
+                    //     ? buildCameraInput(context)
+                    //     : const SizedBox.shrink(),
+                    // controller.fileInputList != null && controller.fileInputList.isNotEmpty
+                    //     ? buildFileInput(context)
+                    //     : const SizedBox.shrink(),
+
+                    /// send button
+                    controller.msgItem?.msg_detail?.is_reply_required_any == 1
+                        ? Obx(
+                            () => controller.showLoader.value
+                                ? const Center(child: CircularProgressIndicator())
+                                : Container(
+                                    child: Padding(
+                                        padding: const EdgeInsets.only(
+                                            bottom: 70.0, left: 20, right: 20),
+                                        child: ElevatedButton(
+                                          onPressed: controller
+                                                  .isFormReadOnly.value
+                                              ? null
+                                              : () {
+                                                  if (controller.isReply == 0) {
+                                                    controller.sendReply();
+                                                  }
+                                                },
+                                          style: ElevatedButton.styleFrom(
+                                              backgroundColor:
+                                                  controller.isFormReadOnly.value
+                                                      ? Colors.grey
+                                                      : (controller.isReply == 0
+                                                          ? AppColors.red
+                                                          : Colors.grey)),
+                                          child: Text(
+                                            controller.isFormReadOnly.value
+                                                ? 'Already Submitted'
+                                                : 'Send Reply',
+                                            style: AppFonts.IbmPlexSans.copyWith(
+                                                color: Colors.white,
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w600),
+                                          ),
+                                        )),
+                                  ),
+                          )
+                        : Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Container(height: 1),
+                          )
+                  ],
+                )),
+        ),
       ),
     );
   }
@@ -1447,6 +1452,7 @@ class DetailScreenNew extends StatelessWidget {
                         ),
 
                       // Show local images (editing mode)
+
                       if (!isReadOnly && hasLocalImages)
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1463,9 +1469,9 @@ class DetailScreenNew extends StatelessWidget {
                           }).toList(),
                         ),
 
-                      // Add image button
+                      // Add image button - Show when not read-only and no uploaded images
                       Visibility(
-                        visible: !isReadOnly && !hasUploadedImages && !hasLocalImages,
+                        visible: !isReadOnly && !hasUploadedImages,
                         child: GestureDetector(
                           onTap: () async {
                             await controller.pickImage(context, index);

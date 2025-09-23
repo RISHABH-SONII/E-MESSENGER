@@ -237,7 +237,14 @@ class DetailScreenController extends GetxController {
   void removeImage(int index) {
     if (images[index].isNotEmpty) {
       images[index].removeLast(); // Remove the last image of the selected index
+      
+      // Also remove the corresponding URL if it exists
+      if (imageUrls.length > index && imageUrls[index].isNotEmpty) {
+        imageUrls[index].removeLast();
+      }
+      
       print("Image Removed :${images[index].length}");
+      print("ImageUrls after removal: ${imageUrls.length > index ? imageUrls[index].length : 'N/A'}");
       update(); // Update the UI after removal
     }
   }
