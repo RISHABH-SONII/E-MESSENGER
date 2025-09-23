@@ -516,7 +516,8 @@ class DetailScreenController extends GetxController {
 
       if (msgBodyId != null && replyData.containsKey(msgBodyId)) {
         final reply = replyData[msgBodyId];
-        if (reply['type']?.contains('FILE') == true && (reply['type']?.contains('INPUT') == true || reply['type']?.contains('INDIVIDUALCHAT') == true || reply['type']?.contains('GROUPCHAT') == true)) {
+        if (reply['type']?.contains('FILE') == true && (reply['type']?.contains('INPUT') == true
+            || reply['type']?.contains('DISPLAY') == true || reply['type']?.contains('INDIVIDUALCHAT') == true || reply['type']?.contains('GROUPCHAT') == true)) {
           final fileUrl = reply['data']['imageURIsave'] ?? '';
           if (fileUrl.isNotEmpty) {
             // Ensure fileUrls list is long enough
@@ -538,7 +539,7 @@ class DetailScreenController extends GetxController {
     // Find all CAMERA reply data
     final cameraReplies = replyData.values.where((reply) => 
         reply['type']?.contains('CAMERA') == true && 
-        (reply['type']?.contains('INPUT') == true || 
+        (reply['type']?.contains('INPUT') == true || reply['type']?.contains('DISPLAY') == true ||
          reply['type']?.contains('INDIVIDUALCHAT') == true || 
          reply['type']?.contains('GROUPCHAT') == true)).toList();
     
@@ -570,7 +571,7 @@ class DetailScreenController extends GetxController {
     // Find all OPTION reply data
     final optionReplies = replyData.values.where((reply) => 
         reply['type']?.contains('OPTION') == true && 
-        (reply['type']?.contains('INPUT') == true || 
+        (reply['type']?.contains('INPUT') == true || reply['type']?.contains('DISPLAY') == true ||
          reply['type']?.contains('INDIVIDUALCHAT') == true || 
          reply['type']?.contains('GROUPCHAT') == true)).toList();
     
@@ -622,7 +623,7 @@ class DetailScreenController extends GetxController {
     // Find all CHECKBOX reply data
     final checkboxReplies = replyData.values.where((reply) => 
         reply['type']?.contains('CHECKBOX') == true && 
-        (reply['type']?.contains('INPUT') == true || 
+        (reply['type']?.contains('INPUT') == true || reply['type']?.contains('DISPLAY') == true ||
          reply['type']?.contains('INDIVIDUALCHAT') == true || 
          reply['type']?.contains('GROUPCHAT') == true)).toList();
     
@@ -657,7 +658,8 @@ class DetailScreenController extends GetxController {
 
       if (msgBodyId != null && replyData.containsKey(msgBodyId)) {
         final reply = replyData[msgBodyId];
-        if (reply['type']?.contains('TEXTBOX') == true && (reply['type']?.contains('INPUT') == true || reply['type']?.contains('INDIVIDUALCHAT') == true || reply['type']?.contains('GROUPCHAT') == true)) {
+        if (reply['type']?.contains('TEXTBOX') == true && (reply['type']?.contains('INPUT') ==
+            true || reply['type']?.contains('DISPLAY') == true || reply['type']?.contains('INDIVIDUALCHAT') == true || reply['type']?.contains('GROUPCHAT') == true)) {
           final text = reply['data']['text'] ?? '';
           if (i < inputControllers.length) {
             inputControllers[i].text = text;
@@ -675,7 +677,7 @@ class DetailScreenController extends GetxController {
     // Find all TEXTAREA reply data
     final textareaReplies = replyData.values.where((reply) => 
         reply['type']?.contains('TEXTAREA') == true && 
-        (reply['type']?.contains('INPUT') == true || 
+        (reply['type']?.contains('INPUT') == true || reply['type']?.contains('DISPLAY') == true ||
          reply['type']?.contains('INDIVIDUALCHAT') == true || 
          reply['type']?.contains('GROUPCHAT') == true)).toList();
     
