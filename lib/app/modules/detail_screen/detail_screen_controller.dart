@@ -1244,9 +1244,13 @@ class DetailScreenController extends GetxController {
   // }
 
   Future<void> sendReply() async {
+    print('line 1247');
+    print('Starting sendReply validation...');
     if (!validateRequiredFields()) {
+      print('Validation failed - stopping sendReply');
       return; // Stop if validation fails
     }
+    print('line 1251 - Validation passed, proceeding with reply');
     final isConnected = await MyUtils.checkInternetConnectivity();
     if (!isConnected) return;
 
@@ -1264,194 +1268,177 @@ class DetailScreenController extends GetxController {
       print(
           "Processing widget: ${widget.msg_type} - msg_body_id: ${widget.msg_body_id}");
 
-      switch (widget.msg_type) {
-        case 'OPTION-INPUT':
-          // Find the widget in optionInputList by msg_body_id
-          final optionIndex = optionInputList
-              .indexWhere((item) => item.msg_body_id == widget.msg_body_id);
-          print("OPTION-INPUT: Found at index $optionIndex");
-          print(
-              "OPTION-INPUT: selectedIndexMap keys: ${selectedIndexMap.keys.toList()}");
-          print(
-              "OPTION-INPUT: selectedIndexMap for index $optionIndex: ${selectedIndexMap[optionIndex]?.value}");
+      // Check if this is an input widget that needs reply data
+      if (widget.msg_type?.contains('OPTION') == true && (widget.msg_type?.contains('INPUT') == true || widget.msg_type?.contains('INDIVIDUALCHAT') == true)) {
+        // Find the widget in optionInputList by msg_body_id
+        final optionIndex = optionInputList
+            .indexWhere((item) => item.msg_body_id == widget.msg_body_id);
+        print("OPTION-INPUT: Found at index $optionIndex");
+        print(
+            "OPTION-INPUT: selectedIndexMap keys: ${selectedIndexMap.keys.toList()}");
+        print(
+            "OPTION-INPUT: selectedIndexMap for index $optionIndex: ${selectedIndexMap[optionIndex]?.value}");
 
-          if (optionIndex != -1) {
-            final optionWidget = optionInputList[optionIndex];
-            final selectedIndex = selectedIndexMap[optionIndex]?.value;
+        if (optionIndex != -1) {
+          final optionWidget = optionInputList[optionIndex];
+          final selectedIndex = selectedIndexMap[optionIndex]?.value;
 
-            if (selectedIndex != null) {
-              final selectedOption =
-                  optionWidget.data_text?.options?[selectedIndex]?.option ?? '';
-              if (selectedOption.isNotEmpty) {
-                replyDataMap[widget.msg_body_id ?? 0] = {
-                  'msg_body_id': widget.msg_body_id,
-                  'msg_type': widget.msg_type,
-                  'data_reply_text': jsonEncode({
-                    'selected': [selectedOption]
-                  })
-                };
-                print("OPTION-INPUT: Added reply data: $selectedOption");
-              } else {
-                print("OPTION-INPUT: Selected option is empty");
-              }
+          if (selectedIndex != null) {
+            final selectedOption =
+                optionWidget.data_text?.options?[selectedIndex]?.option ?? '';
+            if (selectedOption.isNotEmpty) {
+              replyDataMap[widget.msg_body_id ?? 0] = {
+                'msg_body_id': widget.msg_body_id,
+                'msg_type': widget.msg_type,
+                'data_reply_text': jsonEncode({
+                  'selected': [selectedOption]
+                })
+              };
+              print("OPTION-INPUT: Added reply data: $selectedOption");
             } else {
-              print(
-                  "OPTION-INPUT: No selected index found for optionIndex $optionIndex");
+              print("OPTION-INPUT: Selected option is empty");
             }
           } else {
-            print("OPTION-INPUT: Widget not found in optionInputList");
-          }
-          break;
-
-        case 'CHECKBOX-INPUT':
-          // Find the widget in checkBoxList by msg_body_id
-          final checkboxIndex = checkBoxList
-              .indexWhere((item) => item.msg_body_id == widget.msg_body_id);
-          print("CHECKBOX-INPUT: Found at index $checkboxIndex");
-
-          if (checkboxIndex != -1) {
-            final checkboxWidget = checkBoxList[checkboxIndex];
             print(
-                "CHECKBOX-INPUT: Options count: ${checkboxWidget.data_text?.options?.length ?? 0}");
-
-            // Debug: Print all options and their selection status
-            for (int j = 0;
-                j < (checkboxWidget.data_text?.options?.length ?? 0);
-                j++) {
-              final option = checkboxWidget.data_text?.options?[j];
-              print(
-                  "CHECKBOX-INPUT: Option $j: ${option?.option} - isSelect: ${option?.isSelect}");
-            }
-
-            final selectedOptions = checkboxWidget.data_text?.options
-                    ?.where((option) => option?.isSelect == true)
-                    .map((option) => option?.option ?? '')
-                    .toList() ??
-                [];
-
-            print("CHECKBOX-INPUT: Selected options: $selectedOptions");
-
-            if (selectedOptions.isNotEmpty) {
-              replyDataMap[widget.msg_body_id ?? 0] = {
-                'msg_body_id': widget.msg_body_id,
-                'msg_type': widget.msg_type,
-                'data_reply_text': jsonEncode({'selected': selectedOptions})
-              };
-              print("CHECKBOX-INPUT: Added reply data: $selectedOptions");
-            } else {
-              print("CHECKBOX-INPUT: No options selected");
-            }
-          } else {
-            print("CHECKBOX-INPUT: Widget not found in checkBoxList");
+                "OPTION-INPUT: No selected index found for optionIndex $optionIndex");
           }
-          break;
+        } else {
+          print("OPTION-INPUT: Widget not found in optionInputList");
+        }
+      } else if (widget.msg_type?.contains('CHECKBOX') == true && (widget.msg_type?.contains('INPUT') == true || widget.msg_type?.contains('INDIVIDUALCHAT') == true)) {
+        // Find the widget in checkBoxList by msg_body_id
+        final checkboxIndex = checkBoxList
+            .indexWhere((item) => item.msg_body_id == widget.msg_body_id);
+        print("CHECKBOX-INPUT: Found at index $checkboxIndex");
 
-        case 'TEXTBOX-INPUT':
-          // Find the widget in textBoxList by msg_body_id
-          final textboxIndex = textBoxList
-              .indexWhere((item) => item.msg_body_id == widget.msg_body_id);
-          print("TEXTBOX-INPUT: Found at index $textboxIndex");
+        if (checkboxIndex != -1) {
+          final checkboxWidget = checkBoxList[checkboxIndex];
+          print(
+              "CHECKBOX-INPUT: Options count: ${checkboxWidget.data_text?.options?.length ?? 0}");
 
-          if (textboxIndex != -1) {
-            final textboxWidget = textBoxList[textboxIndex];
-            final text = inputControllers.length > textboxIndex
-                ? inputControllers[textboxIndex].text
-                : '';
-
-            if (text.isNotEmpty) {
-              replyDataMap[widget.msg_body_id ?? 0] = {
-                'msg_body_id': widget.msg_body_id,
-                'msg_type': widget.msg_type,
-                'data_reply_text': jsonEncode({'text': text})
-              };
-              print("TEXTBOX-INPUT: Added reply data: $text");
-            }
-          } else {
-            print("TEXTBOX-INPUT: Widget not found in textBoxList");
+          // Debug: Print all options and their selection status
+          for (int j = 0;
+              j < (checkboxWidget.data_text?.options?.length ?? 0);
+              j++) {
+            final option = checkboxWidget.data_text?.options?[j];
+            print(
+                "CHECKBOX-INPUT: Option $j: ${option?.option} - isSelect: ${option?.isSelect}");
           }
-          break;
 
-        case 'TEXTAREA-INPUT':
-          // Find the widget in textAreaList by msg_body_id
-          final textareaIndex = textAreaList
-              .indexWhere((item) => item.msg_body_id == widget.msg_body_id);
-          print("TEXTAREA-INPUT: Found at index $textareaIndex");
+          final selectedOptions = checkboxWidget.data_text?.options
+                  ?.where((option) => option?.isSelect == true)
+                  .map((option) => option?.option ?? '')
+                  .toList() ??
+              [];
 
-          if (textareaIndex != -1) {
-            final textareaWidget = textAreaList[textareaIndex];
-            final text = textareaWidget.data_text?.text ?? '';
+          print("CHECKBOX-INPUT: Selected options: $selectedOptions");
 
-            if (text.isNotEmpty) {
-              replyDataMap[widget.msg_body_id ?? 0] = {
-                'msg_body_id': widget.msg_body_id,
-                'msg_type': widget.msg_type,
-                'data_reply_text': jsonEncode({'text': text})
-              };
-              print("TEXTAREA-INPUT: Added reply data: $text");
-            }
+          if (selectedOptions.isNotEmpty) {
+            replyDataMap[widget.msg_body_id ?? 0] = {
+              'msg_body_id': widget.msg_body_id,
+              'msg_type': widget.msg_type,
+              'data_reply_text': jsonEncode({'selected': selectedOptions})
+            };
+            print("CHECKBOX-INPUT: Added reply data: $selectedOptions");
           } else {
-            print("TEXTAREA-INPUT: Widget not found in textAreaList");
+            print("CHECKBOX-INPUT: No options selected");
           }
-          break;
+        } else {
+          print("CHECKBOX-INPUT: Widget not found in checkBoxList");
+        }
+      } else if (widget.msg_type?.contains('TEXTBOX') == true && (widget.msg_type?.contains('INPUT') == true || widget.msg_type?.contains('INDIVIDUALCHAT') == true)) {
+        // Find the widget in textBoxList by msg_body_id
+        final textboxIndex = textBoxList
+            .indexWhere((item) => item.msg_body_id == widget.msg_body_id);
+        print("TEXTBOX-INPUT: Found at index $textboxIndex");
 
-        case 'CAMERA-INPUT':
-          // Find the widget in cameraInputList by msg_body_id
-          final cameraIndex = cameraInputList
-              .indexWhere((item) => item.msg_body_id == widget.msg_body_id);
-          print("CAMERA-INPUT: Found at index $cameraIndex");
+        if (textboxIndex != -1) {
+          final textboxWidget = textBoxList[textboxIndex];
+          final text = inputControllers.length > textboxIndex
+              ? inputControllers[textboxIndex].text
+              : '';
 
-          if (cameraIndex != -1) {
-            final cameraWidget = cameraInputList[cameraIndex];
-            final imageUrl = imageUrls.length > cameraIndex &&
-                    imageUrls[cameraIndex].isNotEmpty
-                ? imageUrls[cameraIndex].first
-                : '';
-
-            if (imageUrl.isNotEmpty) {
-              replyDataMap[widget.msg_body_id ?? 0] = {
-                'msg_body_id': widget.msg_body_id,
-                'msg_type': widget.msg_type,
-                'data_reply_text': jsonEncode({'imageURIsave': imageUrl})
-              };
-              print("CAMERA-INPUT: Added reply data: $imageUrl");
-            }
-          } else {
-            print("CAMERA-INPUT: Widget not found in cameraInputList");
+          if (text.isNotEmpty) {
+            replyDataMap[widget.msg_body_id ?? 0] = {
+              'msg_body_id': widget.msg_body_id,
+              'msg_type': widget.msg_type,
+              'data_reply_text': jsonEncode({'text': text})
+            };
+            print("TEXTBOX-INPUT: Added reply data: $text");
           }
-          break;
+        } else {
+          print("TEXTBOX-INPUT: Widget not found in textBoxList");
+        }
+      } else if (widget.msg_type?.contains('TEXTAREA') == true && (widget.msg_type?.contains('INPUT') == true || widget.msg_type?.contains('INDIVIDUALCHAT') == true)) {
+        // Find the widget in textAreaList by msg_body_id
+        final textareaIndex = textAreaList
+            .indexWhere((item) => item.msg_body_id == widget.msg_body_id);
+        print("TEXTAREA-INPUT: Found at index $textareaIndex");
 
-        case 'FILE-INPUT':
-          // Find the widget in fileInputList by msg_body_id
-          final fileIndex = fileInputList
-              .indexWhere((item) => item.msg_body_id == widget.msg_body_id);
-          print("FILE-INPUT: Found at index $fileIndex");
+        if (textareaIndex != -1) {
+          final textareaWidget = textAreaList[textareaIndex];
+          final text = textareaWidget.data_text?.text ?? '';
 
-          if (fileIndex != -1) {
-            final fileWidget = fileInputList[fileIndex];
-            final fileUrl =
-                fileUrls.length > fileIndex ? fileUrls[fileIndex] : '';
-
-            if (fileUrl.isNotEmpty) {
-              replyDataMap[widget.msg_body_id ?? 0] = {
-                'msg_body_id': widget.msg_body_id,
-                'msg_type': widget.msg_type,
-                'data_reply_text': jsonEncode({'imageURIsave': fileUrl})
-              };
-              print("FILE-INPUT: Added reply data: $fileUrl");
-            }
-          } else {
-            print("FILE-INPUT: Widget not found in fileInputList");
+          if (text.isNotEmpty) {
+            replyDataMap[widget.msg_body_id ?? 0] = {
+              'msg_body_id': widget.msg_body_id,
+              'msg_type': widget.msg_type,
+              'data_reply_text': jsonEncode({'text': text})
+            };
+            print("TEXTAREA-INPUT: Added reply data: $text");
           }
-          break;
+        } else {
+          print("TEXTAREA-INPUT: Widget not found in textAreaList");
+        }
+      } else if (widget.msg_type?.contains('CAMERA') == true && (widget.msg_type?.contains('INPUT') == true || widget.msg_type?.contains('INDIVIDUALCHAT') == true)) {
+        // Find the widget in cameraInputList by msg_body_id
+        final cameraIndex = cameraInputList
+            .indexWhere((item) => item.msg_body_id == widget.msg_body_id);
+        print("CAMERA-INPUT: Found at index $cameraIndex");
 
-        case 'TITLE-INPUT':
-        case 'TEXT-INPUT':
-        case 'LINK-INPUT':
-        case 'YOUTUBE-INPUT':
-        case 'IMAGE-INPUT':
-          // These are display-only widgets, no reply needed
-          print("${widget.msg_type}: Display-only widget, skipping");
-          break;
+        if (cameraIndex != -1) {
+          final cameraWidget = cameraInputList[cameraIndex];
+          final imageUrl = imageUrls.length > cameraIndex &&
+                  imageUrls[cameraIndex].isNotEmpty
+              ? imageUrls[cameraIndex].first
+              : '';
+
+          if (imageUrl.isNotEmpty) {
+            replyDataMap[widget.msg_body_id ?? 0] = {
+              'msg_body_id': widget.msg_body_id,
+              'msg_type': widget.msg_type,
+              'data_reply_text': jsonEncode({'imageURIsave': imageUrl})
+            };
+            print("CAMERA-INPUT: Added reply data: $imageUrl");
+          }
+        } else {
+          print("CAMERA-INPUT: Widget not found in cameraInputList");
+        }
+      } else if (widget.msg_type?.contains('FILE') == true && (widget.msg_type?.contains('INPUT') == true || widget.msg_type?.contains('INDIVIDUALCHAT') == true)) {
+        // Find the widget in fileInputList by msg_body_id
+        final fileIndex = fileInputList
+            .indexWhere((item) => item.msg_body_id == widget.msg_body_id);
+        print("FILE-INPUT: Found at index $fileIndex");
+
+        if (fileIndex != -1) {
+          final fileWidget = fileInputList[fileIndex];
+          final fileUrl =
+              fileUrls.length > fileIndex ? fileUrls[fileIndex] : '';
+
+          if (fileUrl.isNotEmpty) {
+            replyDataMap[widget.msg_body_id ?? 0] = {
+              'msg_body_id': widget.msg_body_id,
+              'msg_type': widget.msg_type,
+              'data_reply_text': jsonEncode({'imageURIsave': fileUrl})
+            };
+            print("FILE-INPUT: Added reply data: $fileUrl");
+          }
+        } else {
+          print("FILE-INPUT: Widget not found in fileInputList");
+        }
+      } else {
+        // These are display-only widgets, no reply needed
+        print("${widget.msg_type}: Display-only widget, skipping");
       }
     }
 
@@ -1471,6 +1458,22 @@ class DetailScreenController extends GetxController {
     print("=== FINAL REPLY BODIES ===");
     for (int i = 0; i < replyBodies.length; i++) {
       print("$i: ${replyBodies[i]}");
+    }
+    
+    if (replyBodies.isEmpty) {
+      print("WARNING: No reply bodies collected! This will cause the API to fail.");
+      print("Debug info:");
+      print("- allWidgetsList length: ${allWidgetsList.length}");
+      print("- optionInputList length: ${optionInputList.length}");
+      print("- checkBoxList length: ${checkBoxList.length}");
+      print("- textBoxList length: ${textBoxList.length}");
+      print("- textAreaList length: ${textAreaList.length}");
+      print("- cameraInputList length: ${cameraInputList.length}");
+      print("- fileInputList length: ${fileInputList.length}");
+      print("- selectedIndexMap keys: ${selectedIndexMap.keys.toList()}");
+      print("- inputControllers length: ${inputControllers.length}");
+      print("- imageUrls length: ${imageUrls.length}");
+      print("- fileUrls length: ${fileUrls.length}");
     }
 
     final request = {
@@ -1504,14 +1507,21 @@ class DetailScreenController extends GetxController {
   }
 
   bool validateRequiredFields() {
+    print('=== VALIDATING REQUIRED FIELDS ===');
     bool hasErrors = false;
 
     // Validate Option Inputs
+    print('Validating ${optionInputList.length} option inputs...');
     for (int i = 0; i < optionInputList.length; i++) {
       final item = optionInputList[i];
+      print('Option $i: is_reply_required=${item.is_reply_required}, title=${item.data_text?.title}');
       if (item.is_reply_required == 1) {
+        print('Option $i is required - checking selection...');
+        print('selectedIndexMap contains key $i: ${selectedIndexMap.containsKey(i)}');
+        print('selectedIndexMap[$i] value: ${selectedIndexMap[i]?.value}');
         if (!selectedIndexMap.containsKey(i) ||
             selectedIndexMap[i]?.value == null) {
+          print('Option $i validation FAILED - no selection');
           hasErrors = true;
           break;
 
@@ -1522,19 +1532,26 @@ class DetailScreenController extends GetxController {
           //   colorText: Colors.white,
           // );
           // return false;
+        } else {
+          print('Option $i validation PASSED');
         }
       }
     }
 
     if (!hasErrors) {
       // Validate Checkbox Inputs
+      print('Validating ${checkBoxList.length} checkbox inputs...');
       for (int i = 0; i < checkBoxList.length; i++) {
         final item = checkBoxList[i];
+        print('Checkbox $i: is_reply_required=${item.is_reply_required}, title=${item.data_text?.title}');
         if (item.is_reply_required == 1) {
+          print('Checkbox $i is required - checking selections...');
           final hasSelection = item.data_text?.options
                   ?.any((option) => option?.isSelect == true) ??
               false;
+          print('Checkbox $i has selection: $hasSelection');
           if (!hasSelection) {
+            print('Checkbox $i validation FAILED - no selection');
             hasErrors = true;
             break;
 
@@ -1545,6 +1562,8 @@ class DetailScreenController extends GetxController {
             //   colorText: Colors.white,
             // );
             // return false;
+          } else {
+            print('Checkbox $i validation PASSED');
           }
         }
       }
@@ -1552,10 +1571,15 @@ class DetailScreenController extends GetxController {
 
     if (!hasErrors) {
       // Validate TextBox Inputs
+      print('Validating ${textBoxList.length} textbox inputs...');
       for (int i = 0; i < textBoxList.length; i++) {
         final item = textBoxList[i];
+        print('Textbox $i: is_reply_required=${item.is_reply_required}, title=${item.data_text?.title}');
         if (item.is_reply_required == 1) {
-          if (inputControllers[i].text.isEmpty) {
+          final text = inputControllers.length > i ? inputControllers[i].text : '';
+          print('Textbox $i text: "$text"');
+          if (text.isEmpty) {
+            print('Textbox $i validation FAILED - empty text');
             hasErrors = true;
             break;
 
@@ -1566,6 +1590,8 @@ class DetailScreenController extends GetxController {
             //   colorText: Colors.white,
             // );
             // return false;
+          } else {
+            print('Textbox $i validation PASSED');
           }
         }
       }
@@ -1573,10 +1599,15 @@ class DetailScreenController extends GetxController {
 
     if (!hasErrors) {
       // Validate TextArea Inputs
+      print('Validating ${textAreaList.length} textarea inputs...');
       for (int i = 0; i < textAreaList.length; i++) {
         final item = textAreaList[i];
+        print('Textarea $i: is_reply_required=${item.is_reply_required}, title=${item.data_text?.title}');
         if (item.is_reply_required == 1) {
-          if ((item.data_text?.text ?? '').isEmpty) {
+          final text = item.data_text?.text ?? '';
+          print('Textarea $i text: "$text"');
+          if (text.isEmpty) {
+            print('Textarea $i validation FAILED - empty text');
             hasErrors = true;
             break;
 
@@ -1587,6 +1618,8 @@ class DetailScreenController extends GetxController {
             //   colorText: Colors.white,
             // );
             // return false;
+          } else {
+            print('Textarea $i validation PASSED');
           }
         }
       }
@@ -1594,10 +1627,15 @@ class DetailScreenController extends GetxController {
 
     if (!hasErrors) {
       // Validate File Inputs
+      print('Validating ${fileInputList.length} file inputs...');
       for (int i = 0; i < fileInputList.length; i++) {
         final item = fileInputList[i];
+        print('File $i: is_reply_required=${item.is_reply_required}, title=${item.data_text?.title}');
         if (item.is_reply_required == 1) {
-          if (fileUrls.length <= i || fileUrls[i].isEmpty) {
+          final fileUrl = fileUrls.length > i ? fileUrls[i] : '';
+          print('File $i URL: "$fileUrl"');
+          if (fileUrl.isEmpty) {
+            print('File $i validation FAILED - no file');
             hasErrors = true;
             break;
 
@@ -1608,6 +1646,8 @@ class DetailScreenController extends GetxController {
             //   colorText: Colors.white,
             // );
             // return false;
+          } else {
+            print('File $i validation PASSED');
           }
         }
       }
@@ -1615,10 +1655,15 @@ class DetailScreenController extends GetxController {
 
     if (!hasErrors) {
       // Validate Camera Inputs
+      print('Validating ${cameraInputList.length} camera inputs...');
       for (int i = 0; i < cameraInputList.length; i++) {
         final item = cameraInputList[i];
+        print('Camera $i: is_reply_required=${item.is_reply_required}, title=${item.data_text?.title}');
         if (item.is_reply_required == 1) {
-          if (imageUrls.length <= i || imageUrls[i].isEmpty) {
+          final imageUrl = imageUrls.length > i && imageUrls[i].isNotEmpty ? imageUrls[i].first : '';
+          print('Camera $i URL: "$imageUrl"');
+          if (imageUrl.isEmpty) {
+            print('Camera $i validation FAILED - no image');
             hasErrors = true;
             break;
 
@@ -1629,12 +1674,15 @@ class DetailScreenController extends GetxController {
             //   colorText: Colors.white,
             // );
             // return false;
+          } else {
+            print('Camera $i validation PASSED');
           }
         }
       }
     }
 
     if (hasErrors) {
+      print('=== VALIDATION RESULT: FAILED ===');
       Get.snackbar(
         "Required Fields",
         "Please complete all required fields marked with *",
@@ -1648,6 +1696,7 @@ class DetailScreenController extends GetxController {
       return false;
     }
 
+    print('=== VALIDATION RESULT: PASSED ===');
     return true;
   }
 }
