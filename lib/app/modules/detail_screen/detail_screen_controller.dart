@@ -265,6 +265,7 @@ class DetailScreenController extends GetxController {
     }
   }
 
+
   // void removeDocument(int index) {
   //   if (documents.isNotEmpty && index >= 0 && index < documents.length) {
   //     documents.removeAt(index);

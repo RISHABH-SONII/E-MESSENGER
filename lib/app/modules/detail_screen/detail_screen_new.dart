@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:e_messenger/app/modules/detail_screen/detail_screen_controller.dart';
 import 'package:e_messenger/app/modules/image_preview_screen/image_preview_screen.dart';
+import 'package:e_messenger/app/modules/document_preview_screen/document_preview_screen.dart';
 import 'package:e_messenger/app/utils/app_colors.dart';
 import 'package:e_messenger/app/utils/app_fonts.dart';
 import 'package:flutter/material.dart';
@@ -1795,145 +1796,302 @@ class DetailScreenNew extends StatelessWidget {
                   ],
                 ),
 
-                // Show uploaded file name in read-only mode
+                // Show uploaded file in read-only mode (with preview, no remove)
                 if (isReadOnly && hasUploadedFile)
                   Padding(
                     padding: const EdgeInsets.all(8.0),
-                    child: Column(
-                      children: [
-                        Text(
-                          uploadedFileUrl.split('/').last,
-                          style: AppFonts.PublicaSans.copyWith(
-                            fontSize: 14,
-                            color: Colors.black,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: Colors.grey),
+                      ),
+                      padding: const EdgeInsets.all(12.0),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.description,
+                            size: 40,
+                            color: Colors.blue,
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        GestureDetector(
-                          onTap: () {
-                            controller.launchLinkURL(uploadedFileUrl);
-                          },
-                          child: const Text(
-                            "View File",
-                            style: TextStyle(
-                              color: Colors.blue,
-                              decoration: TextDecoration.underline,
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  uploadedFileUrl.split('/').last,
+                                  style: AppFonts.PublicaSans.copyWith(
+                                    fontSize: 14,
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 4),
+                                GestureDetector(
+                                  onTap: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => DocumentPreviewScreen(
+                                          documentUrl: uploadedFileUrl,
+                                          fileName: uploadedFileUrl.split('/').last,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  child: const Text(
+                                    "View Document",
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.blue,
+                                      decoration: TextDecoration.underline,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
 
-                // Show add file button only if not read-only and no uploaded file
-                if (!isReadOnly && !hasUploadedFile)
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Visibility(
-                          visible: selectedFilePath.isEmpty,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              border: Border.all(color: Colors.grey.shade200),
-                              color: AppColors.red,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: GestureDetector(
-                              onTap: () async {
-                                await controller.pickFile(index);
-                              },
-                              child: Padding(
-                                padding: const EdgeInsets.all(8.0),
-                                child: Row(
-                                  children: [
-                                    const Padding(
-                                      padding:
-                                          EdgeInsets.symmetric(horizontal: 8.0),
-                                      child: Icon(
-                                        Icons.attach_file,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                    Text(
-                                      'Add File',
-                                      style: AppFonts.PublicaSans.copyWith(
-                                          color: Colors.white, fontSize: 14),
-                                    ),
-                                  ],
+                // Show uploaded file in edit mode (with preview and remove)
+                if (!isReadOnly && hasUploadedFile)
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: Colors.grey),
+                      ),
+                      padding: const EdgeInsets.all(12.0),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.description,
+                            size: 40,
+                            color: Colors.blue,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  uploadedFileUrl.split('/').last,
+                                  style: AppFonts.PublicaSans.copyWith(
+                                    fontSize: 14,
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
                                 ),
+                                const SizedBox(height: 4),
+                                GestureDetector(
+                                  onTap: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => DocumentPreviewScreen(
+                                          documentUrl: uploadedFileUrl,
+                                          fileName: uploadedFileUrl.split('/').last,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  child: const Text(
+                                    "View Document",
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.blue,
+                                      decoration: TextDecoration.underline,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                // Remove uploaded file button (edit mode)
+                Visibility(
+                  visible: !isReadOnly && hasUploadedFile,
+                  child: GestureDetector(
+                    onTap: () {
+                      controller.removeDocument(index);
+                    },
+                    child: Container(
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.grey),
+                        color: AppColors.red,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.attach_file,
+                              color: Colors.white,
+                            ),
+                            SizedBox(width: 4),
+                            Text(
+                              'Remove Uploaded Document',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 14,
                               ),
                             ),
-                          ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-
-                // Show local file name when selected
-                if (!isReadOnly && hasLocalFile && !hasUploadedFile)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8.0, left: 8.0),
-                    child: Column(
-                      children: [
-                        Text(
-                          selectedFilePath.split('/').last,
-                          style: AppFonts.PublicaSans.copyWith(
-                            fontSize: 14,
-                            color: Colors.black,
-                          ),
-                        ),
-                        Container(
-                          height: 1,
-                          color: Colors.grey.shade200,
-                        ),
-                      ],
                     ),
                   ),
+                ),
 
-                // Show remove button only if not read-only and has local file
+                // Add file button - Show when not read-only and no uploaded file (like images)
+                Visibility(
+                  visible: !isReadOnly && !hasUploadedFile,
+                  child: GestureDetector(
+                    onTap: () async {
+                      await controller.pickFile(index);
+                    },
+                    child: Container(
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.grey),
+                        color: AppColors.red,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.attach_file,
+                              color: Colors.white,
+                            ),
+                            SizedBox(width: 4),
+                            Text(
+                              'Add File',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Show local file (editing mode) - with preview and remove
                 if (!isReadOnly && hasLocalFile && !hasUploadedFile)
                   Padding(
                     padding: const EdgeInsets.all(8.0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Container(
-                          width: 130,
-                          decoration: BoxDecoration(
-                            border: Border.all(color: Colors.grey.shade200),
-                            color: AppColors.red,
-                            borderRadius: BorderRadius.circular(10),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: Colors.grey),
+                      ),
+                      padding: const EdgeInsets.all(12.0),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.description,
+                            size: 40,
+                            color: Colors.green,
                           ),
-                          child: GestureDetector(
-                            onTap: () {
-                              controller.removeDocument(index);
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const Icon(
-                                    Icons.delete,
-                                    color: Colors.white,
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  selectedFilePath.split('/').last,
+                                  style: AppFonts.PublicaSans.copyWith(
+                                    fontSize: 14,
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.bold,
                                   ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    'Remove file',
-                                    style: AppFonts.PublicaSans.copyWith(
-                                        color: Colors.white, fontSize: 14),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 4),
+                                GestureDetector(
+                                  onTap: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => DocumentPreviewScreen(
+                                          documentUrl: selectedFilePath,
+                                          fileName: selectedFilePath.split('/').last,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  child: const Text(
+                                    "View Document",
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.blue,
+                                      decoration: TextDecoration.underline,
+                                    ),
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
+
+                const SizedBox(height: 8),
+
+                // Remove document button (editing mode) - like images
+                Visibility(
+                  visible: !isReadOnly && hasLocalFile && !hasUploadedFile,
+                  child: GestureDetector(
+                    onTap: () {
+                      controller.removeDocument(index);
+                    },
+                    child: Container(
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.grey),
+                        color: AppColors.red,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.attach_file,
+                              color: Colors.white,
+                            ),
+                            SizedBox(width: 4),
+                            Text(
+                              'Remove Document',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
