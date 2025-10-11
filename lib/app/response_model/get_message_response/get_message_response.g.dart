@@ -36,9 +36,10 @@ GetData _$GetDataFromJson(Map<String, dynamic> json) => GetData(
       group_id: (json['group_id'] as num?)?.toInt(),
       message: json['message'] as String?,
       sent_at: json['sent_at'] as String?,
-      sender: json['sender'] == null
+      senderDetails: json['senderDetails'] == null
           ? null
-          : Sender.fromJson(json['sender'] as Map<String, dynamic>),
+          : SenderDetails.fromJson(
+              json['senderDetails'] as Map<String, dynamic>),
       receiver: json['receiver'],
       link: json['link'] as String?,
       msg_type: json['msg_type'] as String?,
@@ -56,17 +57,19 @@ Map<String, dynamic> _$GetDataToJson(GetData instance) => <String, dynamic>{
       'message': instance.message,
       'msg_type': instance.msg_type,
       'sent_at': instance.sent_at,
-      'sender': instance.sender,
+      'senderDetails': instance.senderDetails,
       'receiver': instance.receiver,
     };
 
-Sender _$SenderFromJson(Map<String, dynamic> json) => Sender(
+SenderDetails _$SenderDetailsFromJson(Map<String, dynamic> json) =>
+    SenderDetails(
       student_name: json['student_name'] as String?,
       student_number: (json['student_number'] as num?)?.toInt(),
       color: json['color'] as String?,
     );
 
-Map<String, dynamic> _$SenderToJson(Sender instance) => <String, dynamic>{
+Map<String, dynamic> _$SenderDetailsToJson(SenderDetails instance) =>
+    <String, dynamic>{
       'student_name': instance.student_name,
       'student_number': instance.student_number,
       'color': instance.color,

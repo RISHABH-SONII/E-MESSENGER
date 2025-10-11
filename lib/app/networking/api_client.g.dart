@@ -216,7 +216,7 @@ class _ApiClient implements ApiClient {
     )
         .compose(
           _dio.options,
-          '/combine/getCombineHomePageDetail/${scName}/${mobileNumber}',
+          '/combine/getCombineHomePageDetail/${mobileNumber}',
           queryParameters: queryParameters,
           data: _data,
         )
@@ -574,7 +574,7 @@ class _ApiClient implements ApiClient {
   }
 
   @override
-  Future<AddImageResponse> addImageApi(File image) async {
+  Future<AddImageResponse> uploadFileApi(File file) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
@@ -582,49 +582,8 @@ class _ApiClient implements ApiClient {
     _data.files.add(MapEntry(
       'file',
       MultipartFile.fromFileSync(
-        image.path,
-        filename: image.path.split(Platform.pathSeparator).last,
-      ),
-    ));
-    final _options = _setStreamType<AddImageResponse>(Options(
-      method: 'POST',
-      headers: _headers,
-      extra: _extra,
-      contentType: 'multipart/form-data',
-    )
-        .compose(
-          _dio.options,
-          '/v1/admin/imageUpload_Use/imageUpload',
-          queryParameters: queryParameters,
-          data: _data,
-        )
-        .copyWith(
-            baseUrl: _combineBaseUrls(
-          _dio.options.baseUrl,
-          baseUrl,
-        )));
-    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late AddImageResponse _value;
-    try {
-      _value = AddImageResponse.fromJson(_result.data!);
-    } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options);
-      rethrow;
-    }
-    return _value;
-  }
-
-  @override
-  Future<AddImageResponse> addDoc$PdfApi(File image) async {
-    final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
-    final _headers = <String, dynamic>{};
-    final _data = FormData();
-    _data.files.add(MapEntry(
-      'file',
-      MultipartFile.fromFileSync(
-        image.path,
-        filename: image.path.split(Platform.pathSeparator).last,
+        file.path,
+        filename: file.path.split(Platform.pathSeparator).last,
       ),
     ));
     final _options = _setStreamType<AddImageResponse>(Options(
@@ -850,13 +809,13 @@ class _ApiClient implements ApiClient {
   @override
   Future<GetIndividualMessageResponse> getIndividualChatMessages(
     int msgId,
-    int studentMainId,
+    int studentNumber,
     String authorization,
   ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
       r'msg_id': msgId,
-      r'student_main_id': studentMainId,
+      r'student_main_id': studentNumber,
     };
     final _headers = <String, dynamic>{r'Authorization': authorization};
     _headers.removeWhere((k, v) => v == null);

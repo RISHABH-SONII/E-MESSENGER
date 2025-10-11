@@ -7,18 +7,21 @@ import 'package:e_messenger/app/utils/app_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:video_thumbnail/video_thumbnail.dart';
 
 import '../../routes/app_pages.dart';
 
 class ChatScreen extends StatelessWidget {
   ChatScreen({super.key});
+
   final controller = Get.put(ChatController());
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: GestureDetector(
-        onTap:  FocusScope.of(context).unfocus,
+        onTap: FocusScope.of(context).unfocus,
         child: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -82,36 +85,52 @@ class ChatScreen extends StatelessWidget {
                     }
 
                     return ListView.builder(
-                      controller: controller.scrollController, // Attach the scroll controller here
+                      controller: controller.scrollController,
+                      // Attach the scroll controller here
                       itemCount: controller.getData.length,
                       itemBuilder: (context, index) {
                         final message = controller.getData[index];
-                        String? hexColor = controller.getData[index].sender?.color;
+                        String? hexColor =
+                            controller.getData[index].senderDetails?.color;
                         //print("type of ----${int.parse(message.sender?.color?.replaceFirst('#', ' ') ?? "")}");
-                        print("type of ----${message.sender?.color?.replaceAll('#', '0xff')}");
-                        String? avatarCo = message.sender?.color?.replaceAll('#', '0xff');
-                        final bool isSent = message.sender_id == controller.senderId; // Assuming senderId 17 is the current user
+                        print(
+                            "type of ----${message.senderDetails?.color?.replaceAll('#', '0xff')}");
+                        String? avatarCo = message.senderDetails?.color
+                            ?.replaceAll('#', '0xff');
+                        final bool isSent = message.sender_id ==
+                            controller
+                                .senderId; // Assuming senderId 17 is the current user
                         //  DateTime showUptoDate = DateTime.parse(message.sent_at!.toString());
                         //  String formattedDateTime = DateFormat('HH:mm').format(showUptoDate);
                         // Parse the UTC time from sent_at
 
-                        DateTime utcDateTime = DateTime.parse(message.sent_at!.toString());
+                        DateTime utcDateTime =
+                            DateTime.parse(message.sent_at!.toString());
                         //
-                        DateTime tmtDateTime = utcDateTime.add(Duration(hours: 5, minutes: 30));
+                        DateTime tmtDateTime =
+                            utcDateTime.add(Duration(hours: 5, minutes: 30));
                         //
                         // String formattedDateTime = DateFormat('hh:mm a').format(tmtDateTime);
-                        String formattedDateTime = DateFormat('hh:mm a').format(tmtDateTime);
-                        print("Unknown COLOR : ${message.sender?.color}");
+                        String formattedDateTime =
+                            DateFormat('hh:mm a').format(tmtDateTime);
+                        print(
+                            "Unknown COLOR : ${message.senderDetails?.color}");
                         print("Unknown COLOR : ${message.sent_at.toString()}");
-                        return buildChatMessage(
-                          user: message.sender?.student_name?.toString() ?? "Unknown User",
-                          message: message.message ?? "No message",
-                          msgType: message.msg_type ?? "",
-                          link: message.link ?? "",
-                          isSent: isSent,
-                          sentAt: formattedDateTime,
-                          avatarColor: Color(int.parse(avatarCo ?? "0xFFFF49AE")),
-                          // avatarColor: Color(message.sender?.color?.replaceAll('#', '0xff')),
+                        return GetBuilder<ChatController>(
+                          builder: (controller) {
+                            return buildChatMessage(
+                              user: message.senderDetails?.student_name
+                                      ?.toString() ??
+                                  "Unknown User",
+                              message: message.message ?? "No message",
+                              msgType: message.msg_type ?? "",
+                              link: message.link ?? "",
+                              isSent: isSent,
+                              sentAt: formattedDateTime,
+                              avatarColor:
+                                  Color(int.parse(avatarCo ?? "0xFFFF49AE")),
+                            );
+                          },
                         );
                       },
                     );
@@ -122,7 +141,8 @@ class ChatScreen extends StatelessWidget {
               if (controller.pickedFile != null)
                 if (controller.pickedFile != null)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 18.0, vertical: 10),
                     child: Column(
                       children: [
                         // Display the picked image or file
@@ -137,48 +157,70 @@ class ChatScreen extends StatelessWidget {
                                     border: Border.all(color: Colors.grey),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
-                                  child: controller.pickedFileType.value == "image"
+                                  child: controller.pickedFileType.value ==
+                                          "image"
                                       ? Image.file(
-                                          File(controller.pickedFile.value!.path),
+                                          File(controller
+                                              .pickedFile.value!.path),
                                           fit: BoxFit.contain,
                                         )
                                       : controller.pickedFileType.value == "pdf"
                                           ? Column(
-                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
                                               children: [
-                                                Icon(Icons.picture_as_pdf, size: 50, color: Colors.red),
+                                                Icon(Icons.picture_as_pdf,
+                                                    size: 50,
+                                                    color: Colors.red),
                                                 SizedBox(height: 5),
                                                 Text(
-                                                  controller.pickedFileName.value,
-                                                  style: TextStyle(color: Colors.black),
+                                                  controller
+                                                      .pickedFileName.value,
+                                                  style: TextStyle(
+                                                      color: Colors.black),
                                                 ),
                                               ],
                                             )
-                                          : controller.pickedFileType.value == "docx"
+                                          : controller.pickedFileType.value ==
+                                                  "docx"
                                               ? Column(
-                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment.center,
                                                   children: [
-                                                    Icon(Icons.description, size: 50, color: Colors.blue),
+                                                    Icon(Icons.description,
+                                                        size: 50,
+                                                        color: Colors.blue),
                                                     SizedBox(height: 5),
                                                     Text(
                                                       'DOCX: ${controller.pickedFileName.value}',
-                                                      style: TextStyle(color: Colors.black),
+                                                      style: TextStyle(
+                                                          color: Colors.black),
                                                     ),
                                                   ],
                                                 )
-                                              : controller.pickedFileType.value == "doc"
+                                              : controller.pickedFileType
+                                                          .value ==
+                                                      "doc"
                                                   ? Column(
-                                                      mainAxisAlignment: MainAxisAlignment.center,
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .center,
                                                       children: [
-                                                        Icon(Icons.description, size: 50, color: Colors.green),
+                                                        Icon(Icons.description,
+                                                            size: 50,
+                                                            color:
+                                                                Colors.green),
                                                         SizedBox(height: 5),
                                                         Text(
                                                           'DOC: ${controller.pickedFileName.value}',
-                                                          style: TextStyle(color: Colors.black),
+                                                          style: TextStyle(
+                                                              color:
+                                                                  Colors.black),
                                                         ),
                                                       ],
                                                     )
-                                                  : SizedBox.shrink(), // If unknown file type
+                                                  : SizedBox
+                                                      .shrink(), // If unknown file type
                                 ),
                                 Positioned(
                                   right: 0,
@@ -193,7 +235,8 @@ class ChatScreen extends StatelessWidget {
                               ],
                             );
                           } else {
-                            return const SizedBox.shrink(); // If no file is picked, show nothing
+                            return const SizedBox
+                                .shrink(); // If no file is picked, show nothing
                           }
                         }),
                         Row(
@@ -205,7 +248,8 @@ class ChatScreen extends StatelessWidget {
                                 decoration: InputDecoration(
                                   filled: true,
                                   fillColor: Colors.white,
-                                  contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                      vertical: 10, horizontal: 15),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(30.0),
                                     borderSide: BorderSide.none,
@@ -253,26 +297,35 @@ class ChatScreen extends StatelessWidget {
                             ),
                             const SizedBox(width: 10),
                             Container(
-                              decoration: BoxDecoration(color: AppColors.Red, shape: BoxShape.circle),
+                              decoration: BoxDecoration(
+                                  color: AppColors.Red, shape: BoxShape.circle),
                               child: Obx(() => IconButton(
                                     onPressed: controller.isTextNotEmpty.value
                                         ? () {
-                                            print("value:: ${controller.isTextNotEmpty.value}");
-                                            if (controller.pickedFile.value != null || controller.texController.text.isNotEmpty) {
+                                            print(
+                                                "value:: ${controller.isTextNotEmpty.value}");
+                                            if (controller.pickedFile.value !=
+                                                    null ||
+                                                controller.texController.text
+                                                    .isNotEmpty) {
                                               controller.messageSendOnlyOnce();
                                             }
                                           }
                                         : () {
-                                            print("value:: ${controller.isTextNotEmpty.value}");
-                                            if (controller.pickedFile.value != null) {
+                                            print(
+                                                "value:: ${controller.isTextNotEmpty.value}");
+                                            if (controller.pickedFile.value !=
+                                                null) {
                                               controller.messageSendOnlyOnce();
                                             }
                                           }, // Disable based only on text
-                                    icon: controller.isLoading.value ? CircularProgressIndicator(color: Colors.white) : const Icon(Icons.send),
+                                    icon: controller.isLoading.value
+                                        ? CircularProgressIndicator(
+                                            color: Colors.white)
+                                        : const Icon(Icons.send),
                                     color: Colors.white,
                                   )),
                             )
-
                           ],
                         ),
                       ],
@@ -353,15 +406,22 @@ class ChatScreen extends StatelessWidget {
                           ),
                           child: Obx(
                             () {
-                              return (controller.fiveMember != null && controller.fiveMember.isNotEmpty)
+                              return (controller.fiveMember != null &&
+                                      controller.fiveMember.isNotEmpty)
                                   ? ListView.builder(
                                       itemCount: controller.fiveMember.length,
                                       itemBuilder: (context, index) {
-                                        print("-----------${controller.fiveMember[index].student_main_id.toString()}");
-                                        print("-----------${controller.fiveMember[index].student_name.toString()}");
+                                        print(
+                                            "-----------${controller.fiveMember[index].student_main_id.toString()}");
+                                        print(
+                                            "-----------${controller.fiveMember[index].student_name.toString()}");
                                         return buildTeacherItem(
-                                          controller.fiveMember[index].student_main_id.toString(),
-                                          controller.fiveMember[index].student_name.toString(),
+                                          controller
+                                              .fiveMember[index].student_main_id
+                                              .toString(),
+                                          controller
+                                              .fiveMember[index].student_name
+                                              .toString(),
                                         );
                                       })
                                   : Center(
@@ -399,13 +459,221 @@ class ChatScreen extends StatelessWidget {
       ),
       title: Text(
         "$id - $name",
-        style: AppFonts.IbmPlexSans.copyWith(fontSize: 18, color: AppColors.blue2),
+        style:
+            AppFonts.IbmPlexSans.copyWith(fontSize: 18, color: AppColors.blue2),
       ),
       onTap: () {
         Get.back(); // Handle teacher selection
       },
     );
   }
+
+  // Widget buildChatMessage({
+  //   required String user,
+  //   required String message,
+  //   required bool isSent,
+  //   required String sentAt,
+  //   required String link,
+  //   required String msgType,
+  //   required Color avatarColor,
+  // })
+  // {
+  //   Color adjustedColor = Color(0xFF000000 | avatarColor.value);
+  //
+  //   return Padding(
+  //     padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 8.0),
+  //     child: Row(
+  //       mainAxisAlignment:
+  //       isSent ? MainAxisAlignment.end : MainAxisAlignment.start,
+  //       children: [
+  //         if (!isSent)
+  //           CircleAvatar(
+  //             backgroundColor: adjustedColor,
+  //             child: const Icon(
+  //               Icons.person,
+  //               color: Colors.white,
+  //             ),
+  //           ),
+  //         const SizedBox(width: 8),
+  //         Expanded(
+  //           child: Column(
+  //             crossAxisAlignment:
+  //             isSent ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+  //             children: [
+  //               if (!isSent)
+  //                 Text(
+  //                   user,
+  //                   style: AppFonts.IbmPlexSans.copyWith(
+  //                     fontSize: 14,
+  //                     fontWeight: FontWeight.bold,
+  //                     color: AppColors.blue2,
+  //                   ),
+  //                 ),
+  //               const SizedBox(height: 4),
+  //               Container(
+  //                 decoration: BoxDecoration(
+  //                   color: isSent ? AppColors.Yellow : AppColors.lightgrey,
+  //                   borderRadius: BorderRadius.circular(5),
+  //                 ),
+  //                 child: Column(
+  //                   crossAxisAlignment: CrossAxisAlignment.start,
+  //                   children: [
+  //                     // 🖼️ Image
+  //                     if (msgType.toUpperCase() == "IMAGE" && link.isNotEmpty)
+  //                       GestureDetector(
+  //                         onTap: () {
+  //                           Navigator.push(
+  //                             Get.context!,
+  //                             MaterialPageRoute(
+  //                               builder: (context) =>
+  //                                   ImagePreviewScreen(imageUrl: link),
+  //                             ),
+  //                           );
+  //                         },
+  //                         child: ClipRRect(
+  //                           borderRadius: BorderRadius.circular(5),
+  //                           child: Image.network(
+  //                             link,
+  //                             fit: BoxFit.cover,
+  //                             height: 200,
+  //                             errorBuilder: (context, error, stackTrace) {
+  //                               return const Text('Error loading image');
+  //                             },
+  //                           ),
+  //                         ),
+  //                       ),
+  //
+  //                     // 🎥 Video thumbnail
+  //                     if (msgType.toUpperCase() == "VIDEO" && link.isNotEmpty)
+  //                       GestureDetector(
+  //                         onTap: () {
+  //                           controller.openDocInGoogleDocs(link);
+  //                         },
+  //                         child: Stack(
+  //                           alignment: Alignment.center,
+  //                           children: [
+  //                             ClipRRect(
+  //                               borderRadius: BorderRadius.circular(5),
+  //                               child: Image.network(
+  //                                 // You can also use a video thumbnail generator API if available
+  //                                 "https://img.icons8.com/ios-filled/500/000000/video-file.png",
+  //                                 height: 200,
+  //                                 fit: BoxFit.cover,
+  //                               ),
+  //                             ),
+  //                             const Icon(Icons.play_circle_fill,
+  //                                 color: Colors.white, size: 60),
+  //                           ],
+  //                         ),
+  //                       ),
+  //
+  //                     // 🔊 Audio preview
+  //                     if (msgType.toUpperCase() == "AUDIO" && link.isNotEmpty)
+  //                       GestureDetector(
+  //                         onTap: () {
+  //                           controller.openDocInGoogleDocs(link);
+  //                         },
+  //                         child: Container(
+  //                           margin: const EdgeInsets.all(8.0),
+  //                           padding: const EdgeInsets.all(10.0),
+  //                           decoration: BoxDecoration(
+  //                             color: Colors.orangeAccent,
+  //                             borderRadius: BorderRadius.circular(8),
+  //                           ),
+  //                           child: Row(
+  //                             children: [
+  //                               const Icon(Icons.audiotrack,
+  //                                   color: Colors.white, size: 28),
+  //                               const SizedBox(width: 8),
+  //                               Expanded(
+  //                                 child: Text(
+  //                                   _getFileLabel(link, msgType),
+  //                                   overflow: TextOverflow.ellipsis,
+  //                                   style: const TextStyle(
+  //                                       color: Colors.white, fontSize: 14),
+  //                                 ),
+  //                               ),
+  //                               const Icon(Icons.play_arrow, color: Colors.white),
+  //                             ],
+  //                           ),
+  //                         ),
+  //                       ),
+  //
+  //                     // 📄 Other file types (pdf, doc, etc.)
+  //                     if (msgType.toUpperCase() != "IMAGE" &&
+  //                         msgType.toUpperCase() != "VIDEO" &&
+  //                         msgType.toUpperCase() != "AUDIO" &&
+  //                         link.isNotEmpty)
+  //                       GestureDetector(
+  //                         onTap: () {
+  //                           controller.downloadFile(
+  //                               link, 'DOWNLOAD FROM EMESSENGER');
+  //                           controller.openDocInGoogleDocs(link);
+  //                         },
+  //                         child: Container(
+  //                           margin: const EdgeInsets.all(8.0),
+  //                           padding: const EdgeInsets.all(8.0),
+  //                           decoration: BoxDecoration(
+  //                             color: _getFileColor(msgType),
+  //                             borderRadius: BorderRadius.circular(8),
+  //                           ),
+  //                           child: Row(
+  //                             mainAxisSize: MainAxisSize.min,
+  //                             children: [
+  //                               _getFileIcon(msgType),
+  //                               const SizedBox(width: 8),
+  //                               Flexible(
+  //                                 child: Text(
+  //                                   _getFileLabel(link, msgType),
+  //                                   overflow: TextOverflow.ellipsis,
+  //                                   style: AppFonts.IbmPlexSans.copyWith(
+  //                                     color: Colors.white,
+  //                                     fontSize: 14,
+  //                                     fontWeight: FontWeight.w500,
+  //                                   ),
+  //                                 ),
+  //                               ),
+  //                             ],
+  //                           ),
+  //                         ),
+  //                       ),
+  //
+  //                     // 💬 Text message
+  //                     if (message.isNotEmpty)
+  //                       Padding(
+  //                         padding: const EdgeInsets.all(12.0),
+  //                         child: Text(
+  //                           message,
+  //                           softWrap: true,
+  //                           style: AppFonts.IbmPlexSans.copyWith(
+  //                             color: isSent ? AppColors.Blue : AppColors.blue2,
+  //                             fontSize: 14,
+  //                           ),
+  //                         ),
+  //                       ),
+  //                   ],
+  //                 ),
+  //               ),
+  //               const SizedBox(height: 8),
+  //               Row(
+  //                 mainAxisAlignment: MainAxisAlignment.end,
+  //                 children: [
+  //                   Text(
+  //                     sentAt,
+  //                     style: AppFonts.IbmPlexSans.copyWith(
+  //                       fontSize: 14,
+  //                       color: AppColors.blue2.withOpacity(0.4),
+  //                     ),
+  //                   ),
+  //                 ],
+  //               ),
+  //             ],
+  //           ),
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
 
   Widget buildChatMessage({
     required String user,
@@ -416,11 +684,8 @@ class ChatScreen extends StatelessWidget {
     required String msgType,
     required Color avatarColor,
   }) {
-    print("colorofAvatar${avatarColor}");
-
-    print("colorofAvatar${isSent}");
     Color adjustedColor = Color(0xFF000000 | avatarColor.value);
-    print("colorofAvatar${adjustedColor}");
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 8.0),
       child: Row(
@@ -429,15 +694,13 @@ class ChatScreen extends StatelessWidget {
           if (!isSent)
             CircleAvatar(
               backgroundColor: adjustedColor,
-              child: const Icon(
-                Icons.person,
-                color: Colors.white,
-              ),
+              child: const Icon(Icons.person, color: Colors.white),
             ),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
-              crossAxisAlignment: isSent ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+              crossAxisAlignment:
+              isSent ? CrossAxisAlignment.end : CrossAxisAlignment.start,
               children: [
                 if (!isSent)
                   Text(
@@ -457,23 +720,24 @@ class ChatScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Show the image if msgType is IMAGE
-                      if (msgType == "IMAGE" && link.isNotEmpty)
+                      // 🖼️ IMAGE MESSAGE
+                      if (msgType.toUpperCase() == "IMAGE" && link.isNotEmpty)
                         GestureDetector(
                           onTap: () {
                             Navigator.push(
                               Get.context!,
                               MaterialPageRoute(
-                                builder: (context) => ImagePreviewScreen(imageUrl: link),
+                                builder: (context) =>
+                                    ImagePreviewScreen(imageUrl: link),
                               ),
                             );
                           },
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(5),
                             child: Image.network(
-                              fit: BoxFit.contain,
-                              link, // Replace with your image URL
-                              height: 200, // Set a fixed height for the image
+                              link,
+                              fit: BoxFit.cover,
+                              height: 200,
                               errorBuilder: (context, error, stackTrace) {
                                 return const Text('Error loading image');
                               },
@@ -481,96 +745,115 @@ class ChatScreen extends StatelessWidget {
                           ),
                         ),
 
-                      if (msgType == "PDF" && link.isNotEmpty)
-                        GestureDetector(
-                          onTap: () {
-                            Get.toNamed(Routes.pdfViewer, arguments: {
-                              "pdfUrl": link,
-                              "type": msgType,
-                            });
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.all(8.0),
-                            decoration: BoxDecoration(
-                              color: Colors.red,
-                              borderRadius: BorderRadius.circular(5),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.picture_as_pdf,
-                                  color: Colors.white,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  'Open PDF',
-                                  style: AppFonts.IbmPlexSans.copyWith(
-                                    color: Colors.white,
-                                    fontSize: 14,
+                      // 🎥 VIDEO MESSAGE (shows generated thumbnail)
+                      if (msgType.toUpperCase() == "VIDEO" && link.isNotEmpty)
+                        FutureBuilder<String?>(
+                          future: _generateVideoThumbnail(link),
+                          builder: (context, snapshot) {
+                            if (snapshot.connectionState ==
+                                ConnectionState.waiting) {
+                              return const SizedBox(
+                                  height: 200,
+                                  child: Center(
+                                      child: CircularProgressIndicator()));
+                            }
+                            final thumbPath = snapshot.data;
+                            return GestureDetector(
+                              onTap: () {
+                                controller.openDocInGoogleDocs(link);
+                              },
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(5),
+                                    child: thumbPath != null
+                                        ? Image.file(
+                                      File(thumbPath),
+                                      fit: BoxFit.cover,
+                                      height: 200,
+                                      width: double.infinity,
+                                    )
+                                        : Container(
+                                      height: 200,
+                                      color: Colors.black12,
+                                      child: const Icon(Icons.videocam,
+                                          color: Colors.white, size: 60),
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
-                          ),
+                                  const Icon(Icons.play_circle_fill,
+                                      color: Colors.white, size: 60),
+                                ],
+                              ),
+                            );
+                          },
                         ),
 
-                      // DOC file handling
-                      if (msgType == "DOC" && link.isNotEmpty)
+                      // 🎧 AUDIO MESSAGE (waveform-style tile)
+                      if (msgType.toUpperCase() == "AUDIO" && link.isNotEmpty)
                         GestureDetector(
                           onTap: () {
-                            controller.downloadFile(link, 'DOWNLOAD FROM EMESSENGER'); // Call the function to download and save the file
                             controller.openDocInGoogleDocs(link);
                           },
                           child: Container(
-                            padding: const EdgeInsets.all(8.0),
+                            margin: const EdgeInsets.all(8.0),
+                            padding: const EdgeInsets.all(10.0),
                             decoration: BoxDecoration(
-                              color: Colors.greenAccent,
-                              borderRadius: BorderRadius.circular(5),
+                              color: Colors.deepOrangeAccent,
+                              borderRadius: BorderRadius.circular(8),
                             ),
                             child: Row(
                               children: [
-                                const Icon(
-                                  Icons.description,
-                                  color: Colors.white,
-                                ),
+                                const Icon(Icons.audiotrack,
+                                    color: Colors.white, size: 28),
                                 const SizedBox(width: 8),
-                                Text(
-                                  'Open DOC',
-                                  style: AppFonts.IbmPlexSans.copyWith(
-                                    color: Colors.white,
-                                    fontSize: 14,
+                                Expanded(
+                                  child: Text(
+                                    _getFileLabel(link, msgType),
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                        color: Colors.white, fontSize: 14),
                                   ),
                                 ),
+                                const Icon(Icons.play_arrow,
+                                    color: Colors.white, size: 30),
                               ],
                             ),
                           ),
                         ),
 
-                      // DOCX file handling
-                      if (msgType == "DOCX" && link.isNotEmpty)
+                      // 📄 OTHER FILE TYPES
+                      if (msgType.toUpperCase() != "IMAGE" &&
+                          msgType.toUpperCase() != "VIDEO" &&
+                          msgType.toUpperCase() != "AUDIO" &&
+                          link.isNotEmpty)
                         GestureDetector(
                           onTap: () {
-                            controller.downloadFile(link, 'DOWNLOAD FROM EMESSENGER'); // Call the function to download and save the file
+                            controller.downloadFile(
+                                link, 'DOWNLOAD FROM EMESSENGER');
                             controller.openDocInGoogleDocs(link);
                           },
                           child: Container(
+                            margin: const EdgeInsets.all(8.0),
                             padding: const EdgeInsets.all(8.0),
                             decoration: BoxDecoration(
-                              color: Colors.blueAccent,
-                              borderRadius: BorderRadius.circular(5),
+                              color: _getFileColor(msgType),
+                              borderRadius: BorderRadius.circular(8),
                             ),
                             child: Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(
-                                  Icons.file_copy_sharp,
-                                  color: Colors.white,
-                                ),
+                                _getFileIcon(msgType),
                                 const SizedBox(width: 8),
-                                Text(
-                                  'Open DOCX',
-                                  style: AppFonts.IbmPlexSans.copyWith(
-                                    color: Colors.white,
-                                    fontSize: 14,
+                                Flexible(
+                                  child: Text(
+                                    _getFileLabel(link, msgType),
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppFonts.IbmPlexSans.copyWith(
+                                      color: Colors.white,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -578,17 +861,16 @@ class ChatScreen extends StatelessWidget {
                           ),
                         ),
 
+                      // 💬 TEXT MESSAGE
                       if (message.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.all(12.0),
-                          child: Container(
-                            child: Text(
-                              message,
-                              softWrap: true,
-                              style: AppFonts.IbmPlexSans.copyWith(
-                                color: isSent ? AppColors.Blue : AppColors.blue2,
-                                fontSize: 14,
-                              ),
+                          child: Text(
+                            message,
+                            softWrap: true,
+                            style: AppFonts.IbmPlexSans.copyWith(
+                              color: isSent ? AppColors.Blue : AppColors.blue2,
+                              fontSize: 14,
                             ),
                           ),
                         ),
@@ -596,7 +878,6 @@ class ChatScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                //if (!isSent)
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
@@ -615,5 +896,84 @@ class ChatScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// Generate video thumbnail and cache locally
+  Future<String?> _generateVideoThumbnail(String videoUrl) async {
+    try {
+      final tempDir = await getTemporaryDirectory();
+      final thumbPath = await VideoThumbnail.thumbnailFile(
+        video: videoUrl,
+        thumbnailPath: tempDir.path,
+        imageFormat: ImageFormat.JPEG,
+        maxHeight: 200,
+        quality: 75,
+      );
+      return thumbPath;
+    } catch (e) {
+      debugPrint("Thumbnail generation failed: $e");
+      return null;
+    }
+  }
+
+
+  /// Returns a color based on file type
+  Color _getFileColor(String msgType) {
+    switch (msgType.toUpperCase()) {
+      case 'PDF':
+        return Colors.redAccent;
+      case 'DOC':
+      case 'DOCX':
+        return Colors.blueAccent;
+      case 'XLS':
+      case 'XLSX':
+        return Colors.green;
+      case 'PPT':
+      case 'PPTX':
+        return Colors.orange;
+      case 'VIDEO':
+        return Colors.purple;
+      case 'ZIP':
+      case 'RAR':
+        return Colors.brown;
+      default:
+        return Colors.grey; // fallback for unknown types
+    }
+  }
+
+  /// Returns an icon widget based on file type
+  Widget _getFileIcon(String msgType) {
+    switch (msgType.toUpperCase()) {
+      case 'PDF':
+        return const Icon(Icons.picture_as_pdf, color: Colors.white);
+      case 'DOC':
+      case 'DOCX':
+        return const Icon(Icons.description, color: Colors.white);
+      case 'XLS':
+      case 'XLSX':
+        return const Icon(Icons.table_chart, color: Colors.white);
+      case 'PPT':
+      case 'PPTX':
+        return const Icon(Icons.slideshow, color: Colors.white);
+      case 'VIDEO':
+        return const Icon(Icons.videocam, color: Colors.white);
+      case 'ZIP':
+      case 'RAR':
+        return const Icon(Icons.archive, color: Colors.white);
+      default:
+        return const Icon(Icons.insert_drive_file, color: Colors.white);
+    }
+  }
+
+  /// Returns a clean file label (file name)
+  String _getFileLabel(String link, String msgType) {
+    try {
+      final uri = Uri.parse(link);
+      final fileName =
+          uri.pathSegments.isNotEmpty ? uri.pathSegments.last : 'File';
+      return fileName;
+    } catch (_) {
+      return msgType;
+    }
   }
 }

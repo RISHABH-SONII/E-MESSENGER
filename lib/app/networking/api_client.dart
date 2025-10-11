@@ -70,7 +70,7 @@ abstract class ApiClient {
   Future<NoticeBoardResponse> getNoticeBoardDataApi(
       @Query("mobilenumber") String mobileNumber, @Header("Authorization") String token);
 
-  @GET("/combine/getCombineHomePageDetail/{scName}/{mobileNumber}")
+  @GET("/combine/getCombineHomePageDetail/{mobileNumber}")
   Future<WelcomeMsgResponse> getWelcomeMsgDataApi(@Path("scName") String scName,
       @Path("mobileNumber") String mobileNumber, @Header("Authorization") String token);
 
@@ -109,16 +109,13 @@ abstract class ApiClient {
   Future<ViewIdUpdateStatusResponse> updateStudentStatusApi(
       @Body() Map<String, dynamic> body, @Header("Authorization") String token);
 
-  @POST('/v1/admin/imageUpload_Use/imageUpload')
-  @MultiPart()
-  Future<AddImageResponse> addImageApi(
-    @Part(name: "file") File image,
-  );
+  // @POST('/v1/admin/imageUpload_Use/imageUpload')
   @POST('/v1/admin/pdfUpload_Use/pdfUpload')
   @MultiPart()
-  Future<AddImageResponse> addDoc$PdfApi(
-    @Part(name: "file") File image,
-  );
+  Future<AddImageResponse> uploadFileApi(
+      @Part(name: "file") File file,
+      );
+
 
   @GET("/msg/getSearchDetail")
   Future<SearchResponse> getSearchDetail(
@@ -154,7 +151,7 @@ abstract class ApiClient {
   @GET("/chat/get_individual_chat_messages")
   Future<GetIndividualMessageResponse> getIndividualChatMessages(
     @Query("msg_id") int msgId,
-    @Query("student_main_id") int studentMainId,
+    @Query("student_main_id") int studentNumber,
     @Header("Authorization") String authorization,
   );
 

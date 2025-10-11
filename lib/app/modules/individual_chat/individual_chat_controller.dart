@@ -650,7 +650,7 @@ class IndividualChatController extends GetxController {
     msgId = Get.arguments['msgId'].toString();
     chatType = Get.arguments['msgType']?.toString() ?? "INDIVIDUALCHAT";
     title = Get.arguments['title']?.toString() ?? '';
-    senderId = Get.arguments['studentMainId'] as int;
+    senderId = Get.arguments['studentNumber'] as int;
     studentNumber = Get.arguments['studentNumber'] as int;
     studentName = Get.arguments['studentName']?.toString() ?? '';
     colorSTu = Get.arguments['idColor'];
@@ -967,13 +967,17 @@ class IndividualChatController extends GetxController {
     final client = ApiClient();
     isLoadingUpload.value = true;
     try {
-      if (pickedFileType.value == "image") {
-        response = await client.addImageApi(pickedFile.value!);
-      } else if (pickedFileType.value == "pdf" ||
-          pickedFileType.value == "doc" ||
-          pickedFileType.value == "docx") {
-        response = await client.addDoc$PdfApi(pickedFile.value!);
-      }
+
+      print("Uploading file: ${pickedFileName.value}");
+      response = await client.uploadFileApi(pickedFile.value!);
+
+      // if (pickedFileType.value == "image") {
+      //   response = await client.addImageApi(pickedFile.value!);
+      // } else if (pickedFileType.value == "pdf" ||
+      //     pickedFileType.value == "doc" ||
+      //     pickedFileType.value == "docx") {
+      //   response = await client.addDoc$PdfApi(pickedFile.value!);
+      // }
       if (response != null &&
           response.status == "success" &&
           (response.url ?? '').isNotEmpty) {

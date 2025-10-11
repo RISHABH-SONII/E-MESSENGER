@@ -80,18 +80,22 @@ class HomeController extends GetxController {
       case 0:
         currentFilter.value = FilterType.inbox;
         getInboxMsgApi("getInboxMsgDetails/");
+        update();
         break;
       case 1:
         currentFilter.value = FilterType.lastDay;
         getInboxMsgApi("getLastdayMsgDetails/");
+        update();
         break;
       case 2:
         currentFilter.value = FilterType.seen;
         getInboxMsgApi("getSeenMsgDetails/");
+        update();
         break;
       case 3:
         currentFilter.value = FilterType.starred;
         getInboxMsgApi("getStaredMsgDetails/");
+        update();
         break;
     }
   }
@@ -190,7 +194,13 @@ class HomeController extends GetxController {
       );
 
       if (response.status == true) {
-        _refreshCurrentTab();
+        print("calling star api");
+        if(starValue == 0){
+          getInboxMsgApi("getStaredMsgDetails/");
+        }else if(starValue == 1){
+          getInboxMsgApi("getSeenMsgDetails/");
+        }
+
       } else {
         Get.snackbar("Error", response.message ?? "Failed to update star status");
       }
@@ -199,7 +209,7 @@ class HomeController extends GetxController {
     }
   }
 
-  void _refreshCurrentTab() {
+  void refreshCurrentTab() {
     switch (currentFilter.value) {
       case FilterType.inbox:
         getInboxMsgApi("getInboxMsgDetails/");

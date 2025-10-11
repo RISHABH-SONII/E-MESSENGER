@@ -27,23 +27,23 @@ class GetData {
   String? message;
   String? msg_type;
   String? sent_at;
-  Sender? sender;
+  SenderDetails? senderDetails;
   dynamic? receiver;
 
-  GetData({this.chat_msg_id, this.msg_id, this.chat_type, this.sender_id, this.mobile_no, this.receiver_id, this.group_id, this.message, this.sent_at, this.sender, this.receiver, this.link, this.msg_type});
+  GetData({this.chat_msg_id, this.msg_id, this.chat_type, this.sender_id, this.mobile_no, this.receiver_id, this.group_id, this.message, this.sent_at, this.senderDetails, this.receiver, this.link, this.msg_type});
   factory GetData.fromJson(Map<String, dynamic> json) => _$GetDataFromJson(json);
   Map<String, dynamic> toJson() => _$GetDataToJson(this);
 }
 
 @JsonSerializable()
-class Sender {
+class SenderDetails {
   String? student_name;
   int? student_number;
   String? color;
 
-  Sender({this.student_name, this.student_number, this.color});
-  factory Sender.fromJson(Map<String, dynamic> json) => _$SenderFromJson(json);
-  Map<String, dynamic> toJson() => _$SenderToJson(this);
+  SenderDetails({this.student_name, this.student_number, this.color});
+  factory SenderDetails.fromJson(Map<String, dynamic> json) => _$SenderDetailsFromJson(json);
+  Map<String, dynamic> toJson() => _$SenderDetailsToJson(this);
 }
 
 @JsonSerializable()

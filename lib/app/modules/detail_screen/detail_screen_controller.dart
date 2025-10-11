@@ -374,7 +374,7 @@ class DetailScreenController extends GetxController {
       if (documents[index].isNotEmpty) {
         final client = ApiClient();
         AddImageResponse? response =
-            await client.addDoc$PdfApi(File(documents[index]));
+            await client.uploadFileApi(File(documents[index]));
 
         if (response != null && response.status == "success") {
           // Store the URL for this specific file input
@@ -1078,7 +1078,7 @@ class DetailScreenController extends GetxController {
         // Get the most recently added image
         String imagePath = images[index].last;
 
-        AddImageResponse? response = await client.addImageApi(File(imagePath));
+        AddImageResponse? response = await client.uploadFileApi(File(imagePath));
 
         if (response != null && response.status == "success") {
           // Ensure imageUrls list is long enough

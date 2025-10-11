@@ -17,7 +17,7 @@ class DashboardScreen extends StatelessWidget {
         () => Container(
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.only(
+            borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(30.0),
               topRight: Radius.circular(30.0),
             ),
@@ -30,7 +30,7 @@ class DashboardScreen extends StatelessWidget {
             ],
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.only(
+            borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(30.0),
               topRight: Radius.circular(30.0),
             ),
@@ -55,25 +55,25 @@ class DashboardScreen extends StatelessWidget {
               iconSize: 28,
               items: [
                 BottomNavigationBarItem(
-                    icon: ImageIcon(
+                    icon: const ImageIcon(
                       AssetImage('assets/images/home_sc_logo.png'),
                       size: 32,
                     ),
                     label: Strings.home),
                 BottomNavigationBarItem(
-                    icon: ImageIcon(
+                    icon: const ImageIcon(
                       AssetImage('assets/images/profile_sc_logo.png'),
                       size: 32,
                     ),
                     label: Strings.profile),
                 BottomNavigationBarItem(
-                    icon: ImageIcon(
+                    icon: const ImageIcon(
                       AssetImage('assets/images/feeScreen_logo.png'),
                       size: 32,
                     ),
                     label: Strings.fee),
                 BottomNavigationBarItem(
-                    icon: ImageIcon(
+                    icon: const ImageIcon(
                       AssetImage('assets/images/viewId_sc_logo.png'),
                       size: 32,
                     ),

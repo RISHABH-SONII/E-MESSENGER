@@ -15,6 +15,7 @@ class SupportController extends GetxController {
     if (!isConnected) return;
     var loginToken = await SecureStorage().readSecureData("token");
     var parentID = await SecureStorage().readSecureData("parentId");
+    var mobileNo = await SecureStorage().readSecureData("mobile_no");
 
     print("parent id----${parentID.runtimeType}");
     print("logintoken id----${loginToken}");
@@ -25,7 +26,7 @@ class SupportController extends GetxController {
     print("currentDAte===${currentDate}");
 
     Map<String, dynamic> data = {
-      "parent_id": parentID, // in student id parent id is used which i am getting in otp veify api note;- parent id are diffrent in ther apis for other students
+      "parent_id": mobileNo, // in student id parent id is used which i am getting in otp veify api note;- parent id are diffrent in ther apis for other students
       "description": queryController.text,
       "status": 1,
       "remark": "",

@@ -4,7 +4,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:e_messenger/app/networking/api_client.dart';
-import 'package:e_messenger/app/response_model/get_individual_message_response/get_individual_message_response.dart';
+// import 'package:e_messenger/app/response_model/get_individual_message_response/get_individual_message_response.dart';
 import 'package:e_messenger/app/utils/validation_utils.dart';
 import 'package:external_path/external_path.dart';
 import 'package:file_picker/file_picker.dart';
@@ -83,7 +83,7 @@ class ChatController extends GetxController {
         getData.add(GetData(
           msg_id: data["msg_id"],
           chat_type: data["chat_type"],
-          sender: Sender(
+          senderDetails: SenderDetails(
             student_name: studentName,
             student_number: senderDetail["student_number"],
             color: senderDetail["color"],
@@ -179,8 +179,8 @@ class ChatController extends GetxController {
   // Function to pick a document
   Future<void> pickDocument() async {
     FilePickerResult? result = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['pdf', 'doc', 'docx'],
+      type: FileType.any,
+      allowMultiple: false,
     );
 
     if (result != null && result.files.isNotEmpty) {
@@ -191,20 +191,29 @@ class ChatController extends GetxController {
       pickedFileName.value = result.files.single.name;
 
       // Get the file extension
-      String fileExtension = result.files.single.extension ?? '';
+      String fileExtension = result.files.single.extension?.toLowerCase() ?? '';
 
       // Set pickedFileType based on the file extension
       if (fileExtension == 'pdf') {
         pickedFileType.value = 'pdf'; // Set file type to 'pdf'
-      } else if (fileExtension == 'doc') {
-        pickedFileType.value = 'doc'; // Set file type to 'doc'
-      } else if (fileExtension == 'docx') {
-        pickedFileType.value = 'docx'; // Set file type to 'docx'
+      } else if (['doc', 'docx'].contains(fileExtension)) {
+        pickedFileType.value = 'doc';
+      } else if (['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].contains(fileExtension)) {
+        pickedFileType.value = 'image';
+      } else if (['mp4', 'avi', 'mov', 'wmv', 'flv', 'mkv'].contains(fileExtension)) {
+        pickedFileType.value = 'video';
+      } else if (['mp3', 'wav', 'aac', 'ogg', 'flac'].contains(fileExtension)) {
+        pickedFileType.value = 'audio';
+      } else if (['zip', 'rar', '7z', 'tar'].contains(fileExtension)) {
+        pickedFileType.value = 'archive';
+      } else if (['txt', 'rtf'].contains(fileExtension)) {
+        pickedFileType.value = 'text';
       } else {
-        pickedFileType.value = 'unknown'; // Fallback if an unsupported file type is selected
+        pickedFileType.value = fileExtension.isNotEmpty ? fileExtension : 'file';
       }
 
-      print("Document selected: ${pickedFileName.value}, Type: ${pickedFileType.value}");
+
+      print("File selected: ${pickedFileName.value}, Type: ${pickedFileType.value}, Extension: $fileExtension");
     }
   }
 
@@ -232,23 +241,27 @@ class ChatController extends GetxController {
     final client = ApiClient();
     try {
       isLoading.value = true;
-      if (pickedFileType.value == "image") {
-        print("Inside try if pickedFile is image ====>${pickedFileType.value}");
+      print("Uploading file: ${pickedFileName.value}");
+      response = await client.uploadFileApi(pickedFile.value!);
+      // if (pickedFileType.value == "image") {
+      //   print("Uploading image: ${pickedFileName.value}");
+      //   response = await client.addImageApi(pickedFile.value!);
+      // } else if (['pdf', 'doc', 'docx', 'video', 'audio', 'archive', 'text', 'file'].contains(pickedFileType.value)) {
+      //   print("Uploading document/file: ${pickedFileName.value}, Type: ${pickedFileType.value}");
+      //   msgType.value = pickedFileType.value;
+      //   response = await client.addDoc$PdfApi(pickedFile.value!);
+      // } else {
+      //   // Fallback for any other file type
+      //   print("Uploading unknown file type: ${pickedFileName.value}, Type: ${pickedFileType.value}");
+      //   response = await client.addDoc$PdfApi(pickedFile.value!);
+      // }
 
-        // Upload image
-        response = await client.addImageApi(pickedFile.value!);
-      } else if (pickedFileType.value == "pdf" || pickedFileType.value == "doc" || pickedFileType.value == "docx") {
-        print("Inside try if pickedFile is document ====>${pickedFileType.value}");
-        msgType.value = pickedFileType.value;
-        print("Type2===>${msgType.value}");
-        response = await client.addDoc$PdfApi(pickedFile.value!);
-      }
-
-      if (response != null && response.status == "success") {
+      if (response != null && (response.url ?? '').isNotEmpty && response.status == "success") {
         final fileUrl = response.url.toString();
         //    clearPickedFile(); // Clear the picked file after sending
         return fileUrl; // Return the file URL
       } else {
+        MyUtils.showToast(message: "File upload failed");
         print("Failed to upload file. Response: ${response?.message ?? 'No response'}");
         return null; // Return null if upload failed
       }
@@ -272,26 +285,49 @@ class ChatController extends GetxController {
     }
     print("pickedFileType before sending message: ${pickedFileType.value}");
 
+    // Handle different file types
     if (pickedFileType.value == 'pdf') {
-      print("Sending PDF file: ${pickedFileName.value}");
       messageType = 'PDF';
-
-      await sendMessageWithType(fileUrl, messageType);
     } else if (pickedFileType.value == 'doc') {
-      print("Sending DOC file: ${pickedFileName.value}");
       messageType = "DOC";
-      await sendMessageWithType(fileUrl, messageType);
     } else if (pickedFileType.value == 'docx') {
-      print("Sending DOCX file: ${pickedFileName.value}");
       messageType = "DOCX";
-      await sendMessageWithType(fileUrl, messageType);
     } else if (pickedFileType.value == "image") {
-      print("Sending Image file type: ${pickedFileName.value}");
       messageType = "IMAGE";
-      await sendMessageWithType(fileUrl, messageType);
-    } else if (pickedFile.value == null || pickedFileType.value == "unknown") {
-      await sendMessageWithType(fileUrl, messageType);
+    } else if (pickedFileType.value == "video") {
+      messageType = "VIDEO";
+    } else if (pickedFileType.value == "audio") {
+      messageType = "AUDIO";
+    } else if (pickedFileType.value == "archive") {
+      messageType = "ARCHIVE";
+    } else if (pickedFileType.value == "text") {
+      messageType = "TEXT_FILE";
+    } else {
+      // For any other file type, use the extension as message type
+      messageType = pickedFileType.value.toUpperCase();
     }
+
+    await sendMessageWithType(fileUrl, messageType);
+    // if (pickedFileType.value == 'pdf') {
+    //   print("Sending PDF file: ${pickedFileName.value}");
+    //   messageType = 'PDF';
+    //
+    //   await sendMessageWithType(fileUrl, messageType);
+    // } else if (pickedFileType.value == 'doc') {
+    //   print("Sending DOC file: ${pickedFileName.value}");
+    //   messageType = "DOC";
+    //   await sendMessageWithType(fileUrl, messageType);
+    // } else if (pickedFileType.value == 'docx') {
+    //   print("Sending DOCX file: ${pickedFileName.value}");
+    //   messageType = "DOCX";
+    //   await sendMessageWithType(fileUrl, messageType);
+    // } else if (pickedFileType.value == "image") {
+    //   print("Sending Image file type: ${pickedFileName.value}");
+    //   messageType = "IMAGE";
+    //   await sendMessageWithType(fileUrl, messageType);
+    // } else if (pickedFile.value == null || pickedFileType.value == "unknown") {
+    //   await sendMessageWithType(fileUrl, messageType);
+    // }
   }
 
 //api calling
@@ -369,11 +405,6 @@ class ChatController extends GetxController {
       "chat_id": 0
     };
 
-    // Emit message to socket server
-    SocketService.socket.emit('send_message', data);
-    print("Sending Data via Socket: $data");
-    sendMessage(fileUrl, messageType);
-    // Decode sender details for local UI update
     Map<String, dynamic> senderDetail = jsonDecode(data["sender_detail"]);
 
     getData.add(GetData(
@@ -382,7 +413,7 @@ class ChatController extends GetxController {
       link: data["link"],
       msg_type: data["msg_type"],
       sender_id: data["sender_id"],
-      sender: Sender(
+      senderDetails: SenderDetails(
         student_name: senderDetail["student_name"],
         student_number: int.parse(senderDetail["student_number"].toString()),
         color: senderDetail["color"],
@@ -395,12 +426,13 @@ class ChatController extends GetxController {
       chat_msg_id: data["msg_id"],
     ));
 
-    print("Student Number: ${senderDetail["student_number"]}");
+    // SocketService.socket.emit('send_message', data);
+    sendMessage(fileUrl, messageType);
 
-    // Clear text and file after sending
-    //texController.clear();
     clearPickedFile();
+    scrollToBottomOnNewMessage();
     update();
+    print("Message added locally and sent via socket");
   }
 
   Future<void> GetMessages() async {
@@ -420,6 +452,7 @@ class ChatController extends GetxController {
             bool isMessageNew = getData.every((existingMessage) => existingMessage.sent_at != newMessage.sent_at);
             if (isMessageNew) {
               getData.add(newMessage);
+              update();
             }
           }
         }
@@ -475,9 +508,9 @@ class ChatController extends GetxController {
   }
 
   Future<void> downloadAndSaveFile(
-    String fileUrl,
-    String fileName,
-  ) async {
+      String fileUrl,
+      String fileName,
+      ) async {
     await requestPermission();
 
     try {
@@ -512,7 +545,7 @@ class SocketService {
 
   // Initialize the socket
   void connect() {
-    socket = IO.io('http://206.189.130.102:3550', <String, dynamic>{
+    socket = IO.io('https://apps.actindore.com', <String, dynamic>{
       'transports': ['websocket'],
       'autoConnect': false,
     });

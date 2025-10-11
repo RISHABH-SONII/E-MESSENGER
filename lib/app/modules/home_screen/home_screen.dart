@@ -244,6 +244,7 @@ class HomeScreen extends StatelessWidget {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (ctrl.currentFilter.value != filterType) {
             ctrl.currentFilter.value = filterType;
+            print("filter print ::: $filterType");
           }
         });
 
@@ -297,16 +298,28 @@ class HomeScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildSectionHeader(group.msgGroupName ?? "No Group Name"),
-                    ...group.subgroups!.map((subgroup) {
+                    ...group.subgroups?.map((subgroup) {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _buildSectionSubHeader(
-                              subgroup.msgSgroupName ?? "No Subgroup Name"),
-                          ...subgroup.messages!.map((msg) => _buildMessageCard(msg)),
+                          _buildSectionSubHeader(subgroup.msgSgroupName ?? "No Subgroup Name"),
+                          if (subgroup.messages != null)
+                            ...subgroup.messages!.map((msg) => _buildMessageCard(msg))
                         ],
                       );
-                    }),
+                    }) ?? [],
+
+                    // ...group.subgroups!.map((subgroup) {
+                    //   return Column(
+                    //     crossAxisAlignment: CrossAxisAlignment.start,
+                    //     children: [
+                    //       _buildSectionSubHeader(
+                    //           subgroup.msgSgroupName ?? "No Subgroup Name"),
+                    //       ...?(subgroup.messages?.map((msg) => _buildMessageCard(msg)) ?? []),
+                    //       // ...subgroup.messages!.map((msg) => _buildMessageCard(msg)),
+                    //     ],
+                    //   );
+                    // }),
                   ],
                 );
               },
@@ -359,11 +372,27 @@ class HomeScreen extends StatelessWidget {
 
     return Obx(() {
       final isSelected = controller.selectedId.value == message.sendedMsgId.toString();
-
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
         child: GestureDetector(
-          onTap: () => _navigateToDetailScreen(message, idColor),
+            onTap: () {
+              _navigateToDetailScreen(message, idColor);
+              switch (controller.currentFilter.value) {
+                case FilterType.inbox:
+                  controller.getInboxMsgApi("getInboxMsgDetails/");
+                  break;
+                case FilterType.lastDay:
+                  controller.getInboxMsgApi("getLastdayMsgDetails/");
+                  break;
+                case FilterType.seen:
+                  controller.getInboxMsgApi("getSeenMsgDetails/");
+                  break;
+                case FilterType.starred:
+                  controller.getInboxMsgApi("getStaredMsgDetails/");
+                  break;
+              }
+              // controller.getInboxMsgApi("getInboxMsgDetails/");
+            },
           child: Container(
             decoration: BoxDecoration(
               color: const Color(0xFFe9eef9),
@@ -497,10 +526,7 @@ class HomeScreen extends StatelessWidget {
 
     return GestureDetector(
       onTap: (msgPriority >= 6 && msgPriority <= 10)
-          ? () => controller.updateStarredMsgApi(
-                message.sendedMsgId.toString(),
-                isStarred ? 0 : 1,
-              )
+          ? () => controller.updateStarredMsgApi(message.sendedMsgId.toString(), isStarred ? 0 : 1,)
           : null,
       child: Image.asset(
         (msgPriority == 4 || msgPriority == 5 || isStarred)
