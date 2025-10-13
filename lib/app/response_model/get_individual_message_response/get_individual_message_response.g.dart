@@ -46,6 +46,7 @@ GetIndiMessages _$GetIndiMessagesFromJson(Map<String, dynamic> json) =>
       sender_id: (json['sender_id'] as num?)?.toInt(),
       sender_detail: json['sender_detail'] as String?,
       mobile_no: json['mobile_no'] as String?,
+      private_message: json['private_message'],
       receiver_id: json['receiver_id'] as String?,
       group_id: (json['group_id'] as num?)?.toInt(),
       message: json['message'] as String?,
@@ -71,6 +72,7 @@ Map<String, dynamic> _$GetIndiMessagesToJson(GetIndiMessages instance) =>
       'sender_id': instance.sender_id,
       'sender_detail': instance.sender_detail,
       'mobile_no': instance.mobile_no,
+      'private_message': instance.private_message,
       'receiver_id': instance.receiver_id,
       'group_id': instance.group_id,
       'message': instance.message,
@@ -146,6 +148,7 @@ GroupMember _$GroupMemberFromJson(Map<String, dynamic> json) => GroupMember(
       mobile_no: json['mobile_no'] as String?,
       student_name: json['student_name'] as String?,
       student_main_id: (json['student_main_id'] as num?)?.toInt(),
+      student_number: (json['student_number'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$GroupMemberToJson(GroupMember instance) =>
@@ -153,4 +156,5 @@ Map<String, dynamic> _$GroupMemberToJson(GroupMember instance) =>
       'mobile_no': instance.mobile_no,
       'student_name': instance.student_name,
       'student_main_id': instance.student_main_id,
+      'student_number': instance.student_number,
     };

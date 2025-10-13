@@ -16,6 +16,7 @@ import 'package:intl/intl.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
 import 'package:url_launcher/url_launcher.dart';
+import 'package:video_compress/video_compress.dart';
 
 import '../../../secure_storage.dart';
 import '../../response_model/add_image_response/add_image_response.dart';
@@ -94,7 +95,8 @@ class ChatController extends GetxController {
           message: data["message"],
           mobile_no: data["mobile_no"],
           msg_type: data["msg_type"],
-          receiver: data["receiver"],
+          receiver_id: data["receiver_id"],
+          receiverDetails: data["receiverDetails"],
           sent_at: data["sent_at"].toString(),
         ));
         update();
@@ -110,29 +112,62 @@ class ChatController extends GetxController {
   }
 
   void scrollToBottomOnNewMessage() {
-    // Only scroll when the list is not empty
-    if (getData.isNotEmpty && scrollController.hasClients) {
-      Future.delayed(const Duration(milliseconds: 100), () {
+    if (scrollController.hasClients) {
+      Future.delayed(const Duration(milliseconds: 200), () {
         scrollController.animateTo(
           scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 200),
+          duration: const Duration(milliseconds: 300),
           curve: Curves.easeOut,
         );
+      });
+    } else {
+      // In case scrollController isn't attached yet
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (scrollController.hasClients) {
+          scrollController.jumpTo(scrollController.position.maxScrollExtent);
+        }
       });
     }
   }
 
   void scrollToBottomOnOpen() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (scrollController.hasClients) {
-        scrollController.animateTo(
-          scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 100),
-          curve: Curves.easeOut,
-        );
-      }
+      Future.delayed(const Duration(milliseconds: 300), () {
+        if (scrollController.hasClients) {
+          scrollController.animateTo(
+            scrollController.position.maxScrollExtent,
+            duration: const Duration(milliseconds: 400),
+            curve: Curves.easeOut,
+          );
+        }
+      });
     });
   }
+
+  // void scrollToBottomOnNewMessage() {
+  //   // Only scroll when the list is not empty
+  //   if (getData.isNotEmpty && scrollController.hasClients) {
+  //     Future.delayed(const Duration(milliseconds: 100), () {
+  //       scrollController.animateTo(
+  //         scrollController.position.maxScrollExtent,
+  //         duration: const Duration(milliseconds: 200),
+  //         curve: Curves.easeOut,
+  //       );
+  //     });
+  //   }
+  // }
+  //
+  // void scrollToBottomOnOpen() {
+  //   WidgetsBinding.instance.addPostFrameCallback((_) {
+  //     if (scrollController.hasClients) {
+  //       scrollController.animateTo(
+  //         scrollController.position.maxScrollExtent,
+  //         duration: const Duration(milliseconds: 100),
+  //         curve: Curves.easeOut,
+  //       );
+  //     }
+  //   });
+  // }
 
   //final Color randomColor = getRandomColor();
   Color getRandomColor() {
@@ -242,20 +277,17 @@ class ChatController extends GetxController {
     try {
       isLoading.value = true;
       print("Uploading file: ${pickedFileName.value}");
-      response = await client.uploadFileApi(pickedFile.value!);
-      // if (pickedFileType.value == "image") {
-      //   print("Uploading image: ${pickedFileName.value}");
-      //   response = await client.addImageApi(pickedFile.value!);
-      // } else if (['pdf', 'doc', 'docx', 'video', 'audio', 'archive', 'text', 'file'].contains(pickedFileType.value)) {
-      //   print("Uploading document/file: ${pickedFileName.value}, Type: ${pickedFileType.value}");
-      //   msgType.value = pickedFileType.value;
-      //   response = await client.addDoc$PdfApi(pickedFile.value!);
-      // } else {
-      //   // Fallback for any other file type
-      //   print("Uploading unknown file type: ${pickedFileName.value}, Type: ${pickedFileType.value}");
-      //   response = await client.addDoc$PdfApi(pickedFile.value!);
-      // }
 
+      // 👇 Compress video before upload
+      if (pickedFileType.value == "video" && pickedFile.value != null) {
+        final compressed = await compressVideo(pickedFile.value!);
+        if (compressed != null) {
+          pickedFile.value = compressed;
+        }
+      }
+
+      response = await client.uploadFileApi(pickedFile.value!);
+      await VideoCompress.deleteAllCache();
       if (response != null && (response.url ?? '').isNotEmpty && response.status == "success") {
         final fileUrl = response.url.toString();
         //    clearPickedFile(); // Clear the picked file after sending
@@ -371,6 +403,27 @@ class ChatController extends GetxController {
     }
   }
 
+  Future<File?> compressVideo(File original) async {
+    try {
+      // Show progress indicator (optional)
+      print("Compressing video: ${original.path}");
+      final info = await VideoCompress.compressVideo(
+        original.path,
+        quality: VideoQuality.MediumQuality, // Choose between Low, Medium, High
+        deleteOrigin: false, // keep original
+      );
+      if (info != null && info.file != null) {
+        print("✅ Video compressed: ${info.file!.path} (${info.filesize} bytes)");
+        return info.file!;
+      }
+      print("⚠️ Compression failed, returning original video.");
+      return original;
+    } catch (e) {
+      print("❌ Error compressing video: $e");
+      return original; // fallback
+    }
+  }
+
   Future<void> sendMessageSocket() async {
     String? fileUrl;
     String messageType = "TEXT";
@@ -379,6 +432,12 @@ class ChatController extends GetxController {
       fileUrl = await uploadFile();
       messageType = pickedFileType.value.toUpperCase(); // Ensure type consistency (e.g., PDF, DOCX)
       print("File Uploaded: $fileUrl, Type: $messageType");
+    }
+
+    // 2️⃣ Guard: if file failed to upload
+    if (pickedFile.value != null && (fileUrl == null || fileUrl.isEmpty)) {
+      MyUtils.showToast(message: "File upload failed, please retry.");
+      return;
     }
 
     String getCurrentTime() {
@@ -405,6 +464,10 @@ class ChatController extends GetxController {
       "chat_id": 0
     };
 
+    // ✅ Step 1: Emit via socket so other mobiles see it instantly
+    SocketService.socket.emit('send_message', data);
+    sendMessage(fileUrl, messageType);
+
     Map<String, dynamic> senderDetail = jsonDecode(data["sender_detail"]);
 
     getData.add(GetData(
@@ -427,13 +490,14 @@ class ChatController extends GetxController {
     ));
 
     // SocketService.socket.emit('send_message', data);
-    sendMessage(fileUrl, messageType);
+
 
     clearPickedFile();
     scrollToBottomOnNewMessage();
     update();
     print("Message added locally and sent via socket");
   }
+
 
   Future<void> GetMessages() async {
     final client = ApiClient();
@@ -446,55 +510,114 @@ class ChatController extends GetxController {
       );
 
       if (response.status == true) {
-        // Add only new messages to the existing list based on sent_at timestamp
+        getData.clear();
+
         if (response.data != null) {
           for (var newMessage in response.data!) {
-            bool isMessageNew = getData.every((existingMessage) => existingMessage.sent_at != newMessage.sent_at);
+            // ✅ Parse sender_detail manually if senderDetails is null
+            if (newMessage.senderDetails == null && newMessage.sender_detail != null) {
+              try {
+                final parsedDetail = jsonDecode(newMessage.sender_detail!);
+                newMessage.senderDetails = SenderDetails.fromJson(parsedDetail);
+              } catch (e) {
+                print("⚠️ Failed to decode sender_detail: $e");
+              }
+            }
+
+            // Avoid duplicate messages
+            bool isMessageNew = getData.every(
+                  (existingMessage) => existingMessage.chat_msg_id != newMessage.chat_msg_id,
+            );
+
             if (isMessageNew) {
               getData.add(newMessage);
-              update();
             }
           }
         }
-        // Update avaible fiveMember list
+
+        // Update available fiveMember list
         fiveMember.value = response.five_numbers_Details ?? [];
 
-        /// for scroll dwon
-        if (response.message!.isNotEmpty) {
-          // Scroll to the bottom when messages are loaded
-          scrollToBottomOnOpen();
-        }
+        // Scroll to bottom after loading
+        update();
 
-        /// for scroll dwon to last msg when u msg
+        // ✅ After all messages are loaded, wait for UI to render, then scroll
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          Future.delayed(const Duration(milliseconds: 400), () {
+            if (scrollController.hasClients) {
+              scrollController.animateTo(
+                scrollController.position.maxScrollExtent,
+                duration: const Duration(milliseconds: 500),
+                curve: Curves.easeOut,
+              );
+            }
+          });
+        });
+
+        // Scroll only once on first load
         if (hasLoad.value == false) {
-          if (scrollController.hasClients) {
-            scrollController.jumpTo(scrollController.position.maxScrollExtent);
-            hasLoad.value = true;
-          }
+          hasLoad.value = true;
         }
       } else {
         fiveMember.value = response.five_numbers_Details ?? [];
         print("Failed to fetch messages. Status: ${response.status}");
       }
-      update();
     } catch (e) {
-      print("Error fetching group chat messages: $e");
-      update();
+      print("❌ Error fetching group chat messages: $e");
     }
     update();
   }
 
-  void openDocInGoogleDocs(String fileUrl) async {
-    // Build the URL to open in Google Docs viewer
-    final googleDocsUrl = 'https://docs.google.com/gview?url=$fileUrl&embedded=true';
 
-    // Check if the URL can be launched
-    if (await canLaunch(googleDocsUrl)) {
-      await launch(googleDocsUrl); // Open the URL in a browser or webview
+  // Future<void> openDocInGoogleDocs(String fileUrl) async {
+  //   // final url = Uri.parse('https://docs.google.com/gview?url=$fileUrl&embedded=true');
+  //   final url = Uri.parse(fileUrl);
+  //   if (await canLaunchUrl(url)) {
+  //     await launchUrl(url, mode: LaunchMode.externalApplication);
+  //   } else {
+  //     debugPrint('Could not open the document in Google Docs');
+  //   }
+  // }
+
+  Future<void> openDocInGoogleDocs(String fileUrl) async {
+    if (fileUrl.isEmpty) return;
+
+    final lower = fileUrl.toLowerCase();
+    String finalUrl = fileUrl;
+
+    // 🔹 Check file type and choose appropriate viewer
+    if (lower.endsWith(".pdf") ||
+        lower.endsWith(".doc") ||
+        lower.endsWith(".docx") ||
+        lower.endsWith(".xls") ||
+        lower.endsWith(".xlsx") ||
+        lower.endsWith(".ppt") ||
+        lower.endsWith(".pptx")) {
+      finalUrl = 'https://docs.google.com/gview?url=$fileUrl&embedded=true';
+    } else if (lower.endsWith(".jpg") ||
+        lower.endsWith(".jpeg") ||
+        lower.endsWith(".png") ||
+        lower.endsWith(".gif") ||
+        lower.endsWith(".bmp") ||
+        lower.endsWith(".webp") ||
+        lower.endsWith(".mp4") ||
+        lower.endsWith(".mov") ||
+        lower.endsWith(".mkv") ||
+        lower.endsWith(".avi")) {
+      // open directly in browser
+      finalUrl = fileUrl;
+    }
+
+    print("Opening file in viewer: $finalUrl");
+
+    final uri = Uri.parse(finalUrl);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
     } else {
-      print('Could not open the document in Google Docs');
+      debugPrint('❌ Could not launch file URL: $finalUrl');
     }
   }
+
 
   Future<void> requestPermission() async {
     // Request storage permission for Android

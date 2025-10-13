@@ -26,6 +26,7 @@ class GetIndiMessages {
   int? sender_id;
   String? sender_detail;
   String? mobile_no;
+  dynamic? private_message;
   String? receiver_id;
   int? group_id;
   String? message;
@@ -34,7 +35,7 @@ class GetIndiMessages {
   MessageDetails? messageDetails;
   SenderDetails? senderDetails;
 
-  GetIndiMessages({this.chat_msg_id, this.msg_id, this.chat_type, this.link, this.msg_type, this.sender_id, this.sender_detail, this.mobile_no, this.receiver_id, this.group_id, this.message, this.sent_at, this.chat_id, this.messageDetails, this.senderDetails});
+  GetIndiMessages({this.chat_msg_id, this.msg_id, this.chat_type, this.link, this.msg_type, this.sender_id, this.sender_detail, this.mobile_no,this.private_message, this.receiver_id, this.group_id, this.message, this.sent_at, this.chat_id, this.messageDetails, this.senderDetails});
 
   factory GetIndiMessages.fromJson(Map<String, dynamic> json) => _$GetIndiMessagesFromJson(json);
   Map<String, dynamic> toJson() => _$GetIndiMessagesToJson(this);
@@ -92,8 +93,9 @@ class GroupMember {
   String? mobile_no;
   String? student_name;
   int? student_main_id;
+  int? student_number;
 
-  GroupMember({this.mobile_no, this.student_name, this.student_main_id});
+  GroupMember({this.mobile_no, this.student_name, this.student_main_id,this.student_number});
 
   factory GroupMember.fromJson(Map<String, dynamic> json) => _$GroupMemberFromJson(json);
   Map<String, dynamic> toJson() => _$GroupMemberToJson(this);

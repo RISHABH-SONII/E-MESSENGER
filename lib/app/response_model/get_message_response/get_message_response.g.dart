@@ -30,19 +30,22 @@ GetData _$GetDataFromJson(Map<String, dynamic> json) => GetData(
       chat_msg_id: (json['chat_msg_id'] as num?)?.toInt(),
       msg_id: (json['msg_id'] as num?)?.toInt(),
       chat_type: json['chat_type'] as String?,
+      link: json['link'] as String?,
+      msg_type: json['msg_type'] as String?,
       sender_id: (json['sender_id'] as num?)?.toInt(),
+      sender_detail: json['sender_detail'] as String?,
       mobile_no: json['mobile_no'],
+      private_message: json['private_message'],
       receiver_id: json['receiver_id'],
       group_id: (json['group_id'] as num?)?.toInt(),
       message: json['message'] as String?,
       sent_at: json['sent_at'] as String?,
+      chat_id: json['chat_id'],
       senderDetails: json['senderDetails'] == null
           ? null
           : SenderDetails.fromJson(
               json['senderDetails'] as Map<String, dynamic>),
-      receiver: json['receiver'],
-      link: json['link'] as String?,
-      msg_type: json['msg_type'] as String?,
+      receiverDetails: json['receiverDetails'],
     );
 
 Map<String, dynamic> _$GetDataToJson(GetData instance) => <String, dynamic>{
@@ -50,21 +53,24 @@ Map<String, dynamic> _$GetDataToJson(GetData instance) => <String, dynamic>{
       'msg_id': instance.msg_id,
       'chat_type': instance.chat_type,
       'link': instance.link,
+      'msg_type': instance.msg_type,
       'sender_id': instance.sender_id,
+      'sender_detail': instance.sender_detail,
       'mobile_no': instance.mobile_no,
+      'private_message': instance.private_message,
       'receiver_id': instance.receiver_id,
       'group_id': instance.group_id,
       'message': instance.message,
-      'msg_type': instance.msg_type,
       'sent_at': instance.sent_at,
+      'chat_id': instance.chat_id,
       'senderDetails': instance.senderDetails,
-      'receiver': instance.receiver,
+      'receiverDetails': instance.receiverDetails,
     };
 
 SenderDetails _$SenderDetailsFromJson(Map<String, dynamic> json) =>
     SenderDetails(
       student_name: json['student_name'] as String?,
-      student_number: (json['student_number'] as num?)?.toInt(),
+      student_number: json['student_number'],
       color: json['color'] as String?,
     );
 

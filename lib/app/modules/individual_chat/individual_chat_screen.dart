@@ -674,9 +674,12 @@ import 'dart:io';
 import 'package:e_messenger/app/modules/image_preview_screen/image_preview_screen.dart';
 import 'package:e_messenger/app/utils/app_colors.dart';
 import 'package:e_messenger/app/utils/app_fonts.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:video_thumbnail/video_thumbnail.dart';
 
 import 'individual_chat_controller.dart';
 
@@ -727,7 +730,8 @@ class IndividualChatScreen extends StatelessWidget {
 
               // ====== Title / Thread description ======
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18.0, vertical: 6),
                 child: Text(
                   controller.title,
                   style: AppFonts.IbmPlexSans.copyWith(
@@ -744,7 +748,9 @@ class IndividualChatScreen extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 18.0),
                   child: Obx(() {
                     if (controller.getData.isEmpty) {
-                      return const SizedBox.shrink();
+                      return const Center(
+                        child: Text(""),
+                      );
                     }
                     return ListView.builder(
                       controller: controller.scrollController,
@@ -756,27 +762,34 @@ class IndividualChatScreen extends StatelessWidget {
 
                         // sent_at may be ISO; show local readable time
                         DateTime t =
-                            DateTime.tryParse(m.sent_at?.toString() ?? "")?.toLocal() ??
+                            DateTime.tryParse(m.sent_at?.toString() ?? "")
+                                    ?.toLocal() ??
                                 DateTime.now();
                         final formatted = DateFormat('hh:mm a').format(t);
 
-                        final colorHex = (m.senderDetails?.color ?? "#FF49AE").toString();
+                        final colorHex =
+                            (m.senderDetails?.color ?? "#FF49AE").toString();
                         Color avatarColor;
                         try {
-                          avatarColor =
-                              Color(int.parse(colorHex.replaceFirst('#', '0xff')));
+                          avatarColor = Color(
+                              int.parse(colorHex.replaceFirst('#', '0xff')));
                         } catch (_) {
                           avatarColor = AppColors.blue2;
                         }
 
-                        return buildChatMessage(
-                          user: m.senderDetails?.student_name ?? "Unknown",
-                          message: m.message ?? "",
-                          isSent: isSent,
-                          sentAt: formatted,
-                          link: m.link ?? "",
-                          msgType: m.msg_type ?? "TEXT",
-                          color: avatarColor,
+                        return GetBuilder<IndividualChatController>(
+                          builder: (controller) {
+                            return buildChatMessage(
+                              user: m.senderDetails?.student_name?.toString() ??
+                                  "Unknown User",
+                              message: m.message ?? "",
+                              msgType: m.msg_type ?? "TEXT",
+                              link: m.link ?? "",
+                              isSent: isSent,
+                              sentAt: formatted,
+                              color: avatarColor,
+                            );
+                          },
                         );
                       },
                     );
@@ -784,15 +797,17 @@ class IndividualChatScreen extends StatelessWidget {
                 ),
               ),
 
-              // ====== Composer ======
+
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18.0, vertical: 10),
                 child: Column(
                   children: [
                     // Picked file preview (Rx)
                     Obx(() {
-                      if (controller.pickedFile.value == null)
+                      if (controller.pickedFile.value == null) {
                         return const SizedBox.shrink();
+                      }
                       return Stack(
                         children: [
                           Container(
@@ -824,7 +839,8 @@ class IndividualChatScreen extends StatelessWidget {
                           child: TextField(
                             controller: controller.texController,
                             onChanged: (text) {
-                              if (text.contains("@") && !controller.isAtSymbolDetected) {
+                              if (text.contains("@") &&
+                                  !controller.isAtSymbolDetected) {
                                 if (controller.groupMemeber.isNotEmpty) {
                                   controller.isAtSymbolDetected = true;
                                   showMember(context);
@@ -866,8 +882,10 @@ class IndividualChatScreen extends StatelessWidget {
                         // Gallery
                         GestureDetector(
                           onTap: controller.pickImageFromGallery,
-                          child: Image.asset("assets/images/choose_image_icon.png",
-                              height: 20, width: 22),
+                          child: Image.asset(
+                              "assets/images/choose_image_icon.png",
+                              height: 20,
+                              width: 22),
                         ),
                         const SizedBox(width: 10),
 
@@ -894,9 +912,11 @@ class IndividualChatScreen extends StatelessWidget {
                                         width: 18,
                                         height: 18,
                                         child: CircularProgressIndicator(
-                                            strokeWidth: 2, color: Colors.white),
+                                            strokeWidth: 2,
+                                            color: Colors.white),
                                       )
-                                    : const Icon(Icons.send, color: Colors.white),
+                                    : const Icon(Icons.send,
+                                        color: Colors.white),
                               ),
                             )),
                       ],
@@ -945,11 +965,13 @@ class IndividualChatScreen extends StatelessWidget {
                                     width: 10,
                                     height: 10,
                                     decoration: const BoxDecoration(
-                                        color: AppColors.green, shape: BoxShape.circle)),
+                                        color: AppColors.green,
+                                        shape: BoxShape.circle)),
                                 const SizedBox(width: 10),
                                 const Text('Available Teacher',
                                     style: TextStyle(
-                                        fontSize: 18, fontWeight: FontWeight.bold)),
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold)),
                               ],
                             ),
                             IconButton(
@@ -963,11 +985,14 @@ class IndividualChatScreen extends StatelessWidget {
                         constraints: const BoxConstraints(maxHeight: 250),
                         child: controller.fiveMemberIndivdualList.isNotEmpty
                             ? ListView.builder(
-                                itemCount: controller.fiveMemberIndivdualList.length,
+                                itemCount:
+                                    controller.fiveMemberIndivdualList.length,
                                 itemBuilder: (context, index) {
-                                  final item = controller.fiveMemberIndivdualList[index];
+                                  final item =
+                                      controller.fiveMemberIndivdualList[index];
                                   // FIX: parameter order id, name
-                                  return buildTeacherItem(item.student_main_id.toString(),
+                                  return buildTeacherItem(
+                                      item.student_main_id.toString(),
                                       item.student_name.toString());
                                 },
                               )
@@ -975,7 +1000,8 @@ class IndividualChatScreen extends StatelessWidget {
                                 child: Text(
                                   "No Teacher Available",
                                   style: TextStyle(
-                                      fontSize: 14, fontWeight: FontWeight.bold),
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.bold),
                                 ),
                               ),
                       ),
@@ -1004,39 +1030,60 @@ class IndividualChatScreen extends StatelessWidget {
             borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(16), topRight: Radius.circular(16)),
           ),
-          child: Column(
-            children: [
-              ConstrainedBox(
-                constraints:
-                    BoxConstraints(maxHeight: MediaQuery.of(context).size.height / 2.2),
-                child: controller.groupMemeber.isNotEmpty
-                    ? ListView.builder(
-                        itemCount: controller.groupMemeber.length,
-                        itemBuilder: (context, index) {
-                          final gm = controller.groupMemeber[index];
-                          return ListTile(
-                            title: Text(gm.student_name ?? ''),
-                            onTap: () {
-                              controller.selectedMsgId =
-                                  gm.student_main_id?.toString() ?? '';
-                              controller.texController.text =
-                                  '@${gm.student_name ?? ""} ';
-                              controller.texController.selection =
-                                  TextSelection.fromPosition(
-                                TextPosition(
-                                    offset: controller.texController.text.length),
-                              );
-                              Navigator.pop(context);
-                            },
-                          );
-                        },
-                      )
-                    : const Center(
-                        child: Text("No Member Available",
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-                      ),
-              ),
-            ],
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                const Padding(
+                  padding: EdgeInsets.all(8.0),
+                  child: Text(
+                    "Select student for private message",
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                      maxHeight: MediaQuery.of(context).size.height / 2.2),
+                  child: controller.groupMemeber.isNotEmpty
+                      ? ListView.builder(
+                          itemCount: controller.groupMemeber.length,
+                          itemBuilder: (context, index) {
+                            final gm = controller.groupMemeber[index];
+                            return ListTile(
+                              leading: CircleAvatar(
+                                backgroundColor: controller.getRandomColor(),
+                                child: const Icon(Icons.person, color: Colors.white),
+                              ),
+                              title: Text(
+                                  "${gm.student_name} - ${gm.student_number}" ??
+                                      ''),
+                              onTap: () {
+                                controller.selectedMsgId =
+                                    gm.student_main_id?.toString() ?? '';
+                                controller.texController.text =
+                                    '@${gm.student_name ?? ""} ';
+                                controller.texController.selection =
+                                    TextSelection.fromPosition(
+                                  TextPosition(
+                                      offset:
+                                          controller.texController.text.length),
+                                );
+                                print("Selected student_main_id: ${controller.selectedMsgId}");
+                                Navigator.pop(context);
+                              },
+                            );
+                          },
+                        )
+                      : const Center(
+                          child: Text("No Member Available",
+                              style: TextStyle(
+                                  fontSize: 14, fontWeight: FontWeight.bold)),
+                        ),
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -1051,7 +1098,8 @@ class IndividualChatScreen extends StatelessWidget {
         child: const Icon(Icons.person, color: Colors.white),
       ),
       title: Text("$id - $name",
-          style: AppFonts.IbmPlexSans.copyWith(fontSize: 18, color: AppColors.blue2)),
+          style: AppFonts.IbmPlexSans.copyWith(
+              fontSize: 18, color: AppColors.blue2)),
       onTap: () => Get.back(),
     );
   }
@@ -1065,12 +1113,15 @@ class IndividualChatScreen extends StatelessWidget {
     required String msgType,
     required Color color,
   }) {
+
+    print("msgType:::$msgType");
     final maxBubbleWidth = MediaQuery.sizeOf(Get.context!).width * 0.78;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 8.0),
       child: Row(
-        mainAxisAlignment: isSent ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment:
+            isSent ? MainAxisAlignment.end : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (!isSent)
@@ -1081,7 +1132,7 @@ class IndividualChatScreen extends StatelessWidget {
           if (!isSent) const SizedBox(width: 8),
 
           // Use Flexible so this column shrinks instead of overflowing
-          Flexible(
+          Expanded(
             child: Column(
               crossAxisAlignment:
                   isSent ? CrossAxisAlignment.end : CrossAxisAlignment.start,
@@ -1110,48 +1161,145 @@ class IndividualChatScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (msgType == "IMAGE" && link.isNotEmpty)
+                        // 🖼️ IMAGE MESSAGE
+                        if (msgType.toUpperCase() == "IMAGE" && link.isNotEmpty)
                           GestureDetector(
                             onTap: () {
                               Navigator.push(
                                 Get.context!,
                                 MaterialPageRoute(
-                                    builder: (_) => ImagePreviewScreen(imageUrl: link)),
+                                  builder: (context) =>
+                                      ImagePreviewScreen(imageUrl: link),
+                                ),
                               );
                             },
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(5),
                               child: Image.network(
                                 link,
-                                fit: BoxFit.contain,
+                                fit: BoxFit.cover,
                                 height: 200,
-                                errorBuilder: (_, __, ___) => const Padding(
-                                  padding: EdgeInsets.all(8.0),
-                                  child: Text('Error loading image'),
-                                ),
+                                errorBuilder: (context, error, stackTrace) {
+                                  return const Text('Error loading image');
+                                },
                               ),
                             ),
                           ),
-                        if ((msgType == "PDF" || msgType == "DOC" || msgType == "DOCX") &&
+
+                        // 🎥 VIDEO MESSAGE (shows generated thumbnail)
+                        if (msgType.toUpperCase() == "VIDEO" && link.isNotEmpty)
+                          FutureBuilder<String?>(
+                            future: _generateVideoThumbnail(link),
+                            builder: (context, snapshot) {
+                              if (snapshot.connectionState ==
+                                  ConnectionState.waiting) {
+                                return const SizedBox(
+                                    height: 200,
+                                    child: Center(
+                                        child: CircularProgressIndicator()));
+                              }
+                              final thumbPath = snapshot.data;
+                              return GestureDetector(
+                                onTap: () {
+                                  controller.openDocInGoogleDocs(link);
+                                },
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(5),
+                                      child: thumbPath != null
+                                          ? Image.file(
+                                              File(thumbPath),
+                                              fit: BoxFit.cover,
+                                              height: 200,
+                                              width: double.infinity,
+                                            )
+                                          : Container(
+                                              height: 200,
+                                              color: Colors.black12,
+                                              child: const Icon(Icons.videocam,
+                                                  color: Colors.white,
+                                                  size: 60),
+                                            ),
+                                    ),
+                                    const Icon(Icons.play_circle_fill,
+                                        color: Colors.white, size: 60),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+
+                        // 🎧 AUDIO MESSAGE (waveform-style tile)
+                        if (msgType.toUpperCase() == "AUDIO" && link.isNotEmpty)
+                          GestureDetector(
+                            onTap: () {
+                              controller.openDocInGoogleDocs(link);
+                            },
+                            child: Container(
+                              margin: const EdgeInsets.all(8.0),
+                              padding: const EdgeInsets.all(10.0),
+                              decoration: BoxDecoration(
+                                color: Colors.deepOrangeAccent,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.audiotrack,
+                                      color: Colors.white, size: 28),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      _getFileLabel(link, msgType),
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                          color: Colors.white, fontSize: 14),
+                                    ),
+                                  ),
+                                  const Icon(Icons.play_arrow,
+                                      color: Colors.white, size: 30),
+                                ],
+                              ),
+                            ),
+                          ),
+
+                        // 📄 OTHER FILE TYPES
+                        if (msgType.toUpperCase() != "IMAGE" &&
+                            msgType.toUpperCase() != "VIDEO" &&
+                            msgType.toUpperCase() != "AUDIO" &&
                             link.isNotEmpty)
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: _FileChip(
-                              label: msgType == "PDF"
-                                  ? 'Open PDF'
-                                  : (msgType == "DOC" ? 'Open DOC' : 'Open DOCX'),
-                              color: msgType == "PDF"
-                                  ? Colors.red
-                                  : (msgType == "DOC"
-                                      ? Colors.greenAccent
-                                      : Colors.blueAccent),
-                              onTap: () {
-                                controller.downloadFile(link, 'DOWNLOAD FROM EMESSENGER');
-                                controller.openDocInGoogleDocs(link);
-                              },
-                              icon: msgType == "PDF"
-                                  ? Icons.picture_as_pdf
-                                  : Icons.description,
+                          GestureDetector(
+                            onTap: () {
+                              controller.downloadFile(
+                                  link, 'DOWNLOAD FROM EMESSENGER');
+                              controller.openDocInGoogleDocs(link);
+                            },
+                            child: Container(
+                              margin: const EdgeInsets.all(8.0),
+                              padding: const EdgeInsets.all(8.0),
+                              decoration: BoxDecoration(
+                                color: _getFileColor(msgType),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _getFileIcon(msgType),
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Text(
+                                      _getFileLabel(link, msgType),
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppFonts.IbmPlexSans.copyWith(
+                                        color: Colors.white,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         if (message.isNotEmpty)
@@ -1161,7 +1309,8 @@ class IndividualChatScreen extends StatelessWidget {
                               message,
                               softWrap: true,
                               style: AppFonts.IbmPlexSans.copyWith(
-                                color: isSent ? AppColors.Blue : AppColors.blue2,
+                                color:
+                                    isSent ? AppColors.Blue : AppColors.blue2,
                                 fontSize: 14,
                               ),
                             ),
@@ -1171,7 +1320,7 @@ class IndividualChatScreen extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
@@ -1192,10 +1341,108 @@ class IndividualChatScreen extends StatelessWidget {
     );
   }
 
+  /// Generate video thumbnail and cache locally
+  Future<String?> _generateVideoThumbnail(String videoUrl) async {
+    try {
+      final tempDir = await getTemporaryDirectory();
+      // String localPath = videoUrl;
+      //
+      // // Check if it's a network URL
+      // if (videoUrl.startsWith('http')) {
+      //   final uri = Uri.parse(videoUrl);
+      //   final httpClient = HttpClient();
+      //   final request = await httpClient.getUrl(uri);
+      //   final response = await request.close();
+      //
+      //   if (response.statusCode == 200) {
+      //     final bytes = await consolidateHttpClientResponseBytes(response);
+      //     final tempFile = File('${tempDir.path}/${DateTime.now().millisecondsSinceEpoch}.mp4');
+      //     await tempFile.writeAsBytes(bytes);
+      //     localPath = tempFile.path;
+      //   } else {
+      //     debugPrint("❌ Failed to download video: ${response.statusCode}");
+      //     return null;
+      //   }
+      // }
+      final thumbPath = await VideoThumbnail.thumbnailFile(
+        video: videoUrl,
+        thumbnailPath: tempDir.path,
+        imageFormat: ImageFormat.JPEG,
+        maxHeight: 200,
+        quality: 75,
+      );
+      return thumbPath;
+    } catch (e) {
+      debugPrint("Thumbnail generation failed: $e");
+      return null;
+    }
+  }
+
+  /// Returns a color based on file type
+  Color _getFileColor(String msgType) {
+    switch (msgType.toUpperCase()) {
+      case 'PDF':
+        return Colors.redAccent;
+      case 'DOC':
+      case 'DOCX':
+        return Colors.blueAccent;
+      case 'XLS':
+      case 'XLSX':
+        return Colors.green;
+      case 'PPT':
+      case 'PPTX':
+        return Colors.orange;
+      case 'VIDEO':
+        return Colors.purple;
+      case 'ZIP':
+      case 'RAR':
+        return Colors.brown;
+      default:
+        return Colors.grey; // fallback for unknown types
+    }
+  }
+
+  /// Returns an icon widget based on file type
+  Widget _getFileIcon(String msgType) {
+    switch (msgType.toUpperCase()) {
+      case 'PDF':
+        return const Icon(Icons.picture_as_pdf, color: Colors.white);
+      case 'DOC':
+      case 'DOCX':
+        return const Icon(Icons.description, color: Colors.white);
+      case 'XLS':
+      case 'XLSX':
+        return const Icon(Icons.table_chart, color: Colors.white);
+      case 'PPT':
+      case 'PPTX':
+        return const Icon(Icons.slideshow, color: Colors.white);
+      case 'VIDEO':
+        return const Icon(Icons.videocam, color: Colors.white);
+      case 'ZIP':
+      case 'RAR':
+        return const Icon(Icons.archive, color: Colors.white);
+      default:
+        return const Icon(Icons.insert_drive_file, color: Colors.white);
+    }
+  }
+
+  /// Returns a clean file label (file name)
+  String _getFileLabel(String link, String msgType) {
+    try {
+      final uri = Uri.parse(link);
+      final fileName =
+          uri.pathSegments.isNotEmpty ? uri.pathSegments.last : 'File';
+      return fileName;
+    } catch (_) {
+      return msgType;
+    }
+  }
+
   // ====== Picked file preview widget ======
   Widget _buildPickedPreview() {
     if (controller.pickedFileType.value == "image") {
-      return Image.file(File(controller.pickedFile.value!.path), fit: BoxFit.contain);
+      return Image.file(File(controller.pickedFile.value!.path),
+          fit: BoxFit.contain);
     }
     if (controller.pickedFileType.value == "pdf") {
       return Column(
@@ -1230,6 +1477,38 @@ class IndividualChatScreen extends StatelessWidget {
         ],
       );
     }
+
+    // 🎬 Video file thumbnail preview
+    if (controller.pickedFileType.value == "video") {
+      return FutureBuilder<String?>(
+        future: _generateVideoThumbnail(controller.pickedFile.value!.path),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError || snapshot.data == null) {
+            return const Icon(Icons.videocam, size: 50, color: Colors.grey);
+          }
+          return Stack(
+            alignment: Alignment.center,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.file(
+                  File(snapshot.data!),
+                  fit: BoxFit.cover,
+                  height: 120,
+                  width: double.infinity,
+                ),
+              ),
+              const Icon(Icons.play_circle_fill,
+                  color: Colors.white, size: 50), // Overlay play icon
+            ],
+          );
+        },
+      );
+    }
+
     return const SizedBox.shrink();
   }
 }
@@ -1239,6 +1518,7 @@ class _FileChip extends StatelessWidget {
   final Color color;
   final VoidCallback onTap;
   final IconData icon;
+
   const _FileChip(
       {required this.label,
       required this.color,
@@ -1253,14 +1533,16 @@ class _FileChip extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(8.0),
-        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(5)),
+        decoration:
+            BoxDecoration(color: color, borderRadius: BorderRadius.circular(5)),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, color: Colors.white),
             const SizedBox(width: 8),
             Text(label,
-                style: AppFonts.IbmPlexSans.copyWith(color: Colors.white, fontSize: 14)),
+                style: AppFonts.IbmPlexSans.copyWith(
+                    color: Colors.white, fontSize: 14)),
           ],
         ),
       ),

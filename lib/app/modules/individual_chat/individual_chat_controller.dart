@@ -1,565 +1,3 @@
-// import 'dart:async';
-// import 'dart:convert';
-// import 'dart:io';
-// import 'dart:math';
-//
-// import 'package:e_messenger/app/networking/api_client.dart';
-// import 'package:external_path/external_path.dart';
-// import 'package:file_picker/file_picker.dart';
-// import 'package:flutter/cupertino.dart';
-// import 'package:get/get.dart';
-// import 'package:http/http.dart' as http;
-// import 'package:image_picker/image_picker.dart';
-// import 'package:intl/intl.dart';
-// import 'package:permission_handler/permission_handler.dart';
-// import 'package:socket_io_client/socket_io_client.dart' as IO;
-// import 'package:url_launcher/url_launcher.dart';
-//
-// import '../../../secure_storage.dart';
-// import '../../response_model/add_image_response/add_image_response.dart';
-// import '../../response_model/get_individual_message_response/get_individual_message_response.dart';
-// import '../../response_model/inbox_homeSc_response/inbox_home_response.dart';
-// import '../../utils/validation_utils.dart';
-//
-// class IndividualChatController extends GetxController {
-//   final ImagePicker picker = ImagePicker(); // ImagePicker instance
-//   RxList<GetIndividualMessageResponse> messageList = <GetIndividualMessageResponse>[].obs;
-//   RxList<GetIndiMessages> getData = <GetIndiMessages>[].obs;
-//   RxList<GroupMember> groupMemeber = <GroupMember>[].obs;
-//   RxList<FiveNumbersDetailsIndi> fiveMemberIndivdualList = <FiveNumbersDetailsIndi>[].obs;
-//   bool isAtSymbolDetected = false; // Track if @ symbol is detected
-//
-//   //RxList<FiveNumbersDetails> fiveMemberData = <FiveNumbersDetails>[].obs; // used just as grpup chat
-//   RxList<FiveMobileNumber> fiveMemberlist = <FiveMobileNumber>[].obs; // Ensure to use FiveMobileNumber
-//   SenderDetails? senderDetails;
-//   // for scroll down
-//   Timer? timer; // Timer instance for periodic API calls
-//   late ScrollController scrollController = ScrollController();
-//
-//   String msgId = "";
-//   String chatType = "";
-//   String title = "";
-//   int studentNumber = 0;
-//   String studentName = "";
-//   var senderId = 0;
-//   var colorSTu;
-//   List fiveMemberData = [];
-//   Timer? debounce;
-//   var isTextNotEmpty = false.obs; // for text controller
-//   // Variables for picked file
-//   Rx<File?> pickedFile = Rx<File?>(null); // Unified variable for file (image/document)
-//   RxString pickedFileName = ''.obs;
-//   RxString pickedFileType = ''.obs;
-//   RxString msgType = ''.obs;
-//   RxBool hasLoad = false.obs;
-//   final SocketService socketService = SocketService();
-//   TextEditingController texController = TextEditingController();
-//   var isLoading = false.obs;
-//   String selectedMsgId = "";
-//   dynamic privateMessage = "";
-//
-//   //List<String> messages = [];
-//   @override
-//   void onInit() {
-//     // Initialize variables from Get arguments
-//     msgId = Get.arguments['msgId'];
-//     chatType = Get.arguments['msgType'];
-//     title = Get.arguments['title'];
-//     senderId = Get.arguments['studentMainId'];
-//     studentNumber = Get.arguments['studentNumber'];
-//     studentName = Get.arguments['studentName'];
-//     colorSTu = Get.arguments['idColor'];
-//     fiveMemberlist.value = Get.arguments['fiveMember'];
-//     GetMessages();
-//     getData.listen((data) {
-//       scrollToBottomOnNewMessage();
-//     });
-//     scrollController = ScrollController();
-//     super.onInit();
-//     socketService.connect(); // Connect to the socket server
-//     texController.addListener(() {
-//       isTextNotEmpty.value = texController.text.isNotEmpty;
-//     });
-//     String myStudentNumber = studentName.toString();
-//     // Listen for incoming messages
-//
-//     SocketService.socket.on('receive_individual_message', (data) {
-//       print("HEMANTY NEW:::::::: ${data}");
-//       Map<String, dynamic> senderDetail = jsonDecode(data["sender_detail"]);
-//       //int senderStudentNumber = int.tryParse(senderDetail["student_name"].toString()) ?? 0;
-//       String studentName = senderDetail["student_name"];
-//       if (studentName != myStudentNumber) {
-//         getData.add(GetIndiMessages(
-//           msg_id: data["msg_id"],
-//           chat_type: data["chat_type"],
-//           senderDetails: SenderDetails(
-//             student_name: studentName,
-//             student_number: senderDetail["student_number"],
-//             color: senderDetail["color"],
-//           ),
-//           group_id: data["group_id"],
-//           chat_msg_id: null,
-//           link: data["link"],
-//           message: data["message"],
-//           mobile_no: data["mobile_no"],
-//           msg_type: data["msg_type"],
-//           sent_at: data["sent_at"].toString(),
-//         ));
-//         update();
-//         GetMessages();
-//         scrollToBottomOnOpen();
-//         update();
-//         print("New message added: ${data}");
-//       } else {
-//         print("Message from self ignored: ${studentName}");
-//       }
-//       print("newmessage---${data}");
-//     });
-//   }
-//
-//   void scrollToBottomOnNewMessage() {
-//     // Only scroll when the list is not empty
-//     if (getData.isNotEmpty && scrollController.hasClients) {
-//       Future.delayed(const Duration(milliseconds: 100), () {
-//         scrollController.animateTo(
-//           scrollController.position.maxScrollExtent,
-//           duration: const Duration(milliseconds: 200),
-//           curve: Curves.easeOut,
-//         );
-//       });
-//     }
-//   }
-//
-//   void scrollToBottomOnOpen() {
-//     WidgetsBinding.instance.addPostFrameCallback((_) {
-//       if (scrollController.hasClients) {
-//         scrollController.animateTo(
-//           scrollController.position.maxScrollExtent,
-//           duration: const Duration(milliseconds: 100),
-//           curve: Curves.easeOut,
-//         );
-//       }
-//     });
-//   }
-//
-//   @override
-//   void dispose() {
-//     timer?.cancel(); // Cancel timer if it exists
-//     scrollController.dispose(); // Dispose scroll controller
-//     socketService.disconnect(); // Disconnect when done
-//     super.dispose();
-//   }
-//
-//   void messageSendOnlyOnce(String msgId) {
-//     print("Message id =====>${msgId}");
-//     if (debounce?.isActive ?? false) {
-//       debounce?.cancel();
-//     }
-//     debounce = Timer(const Duration(milliseconds: 300), () {
-//       privateMessage = msgId;
-//       print("Private msgId===>${privateMessage}");
-//       sendMessageSocket();
-//       isTextNotEmpty.value = false;
-//       //sendMessage();
-//     });
-//   }
-//
-//   void startMessagePolling() {
-//     timer = Timer.periodic(Duration(seconds: 2), (timer) {
-//       GetMessages(); // Call the GetMessages function every 2 seconds
-//     });
-//   }
-//
-//   // Function to pick image from camera
-//   Future<void> pickImageFromCamera() async {
-//     final XFile? image = await picker.pickImage(source: ImageSource.camera);
-//     if (image != null) {
-//       pickedFile.value = File(image.path); // Store as File
-//       pickedFileName.value = image.name;
-//       pickedFileType.value = "image"; // Set the file type as image
-//       print("Image selected from camera: ${image.path}");
-//     }
-//   }
-//
-//   // Function to pick image from gallery
-//   Future<void> pickImageFromGallery() async {
-//     final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-//     if (image != null) {
-//       pickedFile.value = File(image.path); // Store as File
-//       pickedFileName.value = image.name;
-//       pickedFileType.value = "image"; // Set the file type as image
-//       print("Image selected from gallery: ${image.path}");
-//     }
-//   }
-//
-//   @override
-//   void onClose() {
-//     // Cancel the timer when the controller is disposed
-//     timer?.cancel();
-//     super.onClose();
-//   }
-//
-//   Color getRandomColor() {
-//     final Random random = Random();
-//     return Color.fromARGB(
-//       255,
-//       random.nextInt(256),
-//       random.nextInt(256),
-//       random.nextInt(256),
-//     );
-//   }
-//   // Function to pick a document
-//
-//   Future<void> pickDocument() async {
-//     FilePickerResult? result = await FilePicker.platform.pickFiles(
-//       type: FileType.custom,
-//       allowedExtensions: ['pdf', 'doc', 'docx'],
-//     );
-//
-//     if (result != null && result.files.isNotEmpty) {
-//       // Store the picked file as a File
-//       pickedFile.value = File(result.files.single.path ?? '');
-//
-//       // Get the picked file's name
-//       pickedFileName.value = result.files.single.name;
-//
-//       // Get the file extension
-//       String fileExtension = result.files.single.extension ?? '';
-//
-//       // Set pickedFileType based on the file extension
-//       if (fileExtension == 'pdf') {
-//         pickedFileType.value = 'pdf'; // Set file type to 'pdf'
-//       } else if (fileExtension == 'doc') {
-//         pickedFileType.value = 'doc'; // Set file type to 'doc'
-//       } else if (fileExtension == 'docx') {
-//         pickedFileType.value = 'docx'; // Set file type to 'docx'
-//       } else {
-//         pickedFileType.value = 'unknown'; // Fallback if an unsupported file type is selected
-//       }
-//
-//       print("Document selected: ${pickedFileName.value}, Type: ${pickedFileType.value}");
-//     }
-//   }
-//
-//   // Function to clear the picked file
-//   void clearPickedFile() {
-//     pickedFile.value = null;
-//     pickedFileName.value = '';
-//     pickedFileType.value = '';
-//   }
-//
-// // send message api
-//   Future<void> sendMessage(String? fileUrl) async {
-//     //String? fileUrl; // Variable to store the file URL
-//     String msgType = "TEXT"; // Default to text if no file is picked
-//
-//     if (fileUrl != null) {
-//       // fileUrl = await uploadFile(); // Upload file first, get the URL
-//       msgType = pickedFileType.value.toUpperCase(); // Ensure type consistency (e.g., PDF, DOCX)
-//       print("File Uploaded in api: $fileUrl, Type: $msgType");
-//       print("FileUrl====>${fileUrl}");
-//     }
-//     print("pickedFileType before sending message: ${pickedFileType.value}");
-//
-//     if (pickedFileType.value == 'pdf') {
-//       print("Sending PDF file: ${pickedFileName.value}");
-//       msgType = 'PDF';
-//
-//       await sendMessageWithType(fileUrl, msgType);
-//     } else if (pickedFileType.value == 'doc') {
-//       print("Sending DOC file: ${pickedFileName.value}");
-//       msgType = "DOC";
-//       await sendMessageWithType(fileUrl, msgType);
-//     } else if (pickedFileType.value == 'docx') {
-//       print("Sending DOCX file: ${pickedFileName.value}");
-//       msgType = "DOCX";
-//       await sendMessageWithType(fileUrl, msgType);
-//     } else if (pickedFileType.value == "image") {
-//       print("Sending Image file type: ${pickedFileName.value}");
-//       msgType = "IMAGE";
-//       await sendMessageWithType(fileUrl, msgType);
-//     } else if (pickedFile.value == null || pickedFileType.value == "unknown") {
-//       await sendMessageWithType(fileUrl, msgType);
-//     }
-//   }
-//
-// // send message api
-//   Future<void> sendMessageWithType(String? fileUrl, String fileType) async {
-//     final client = ApiClient();
-//     var loginToken = await SecureStorage().readSecureData("token");
-//     var mobileNo = await SecureStorage().readSecureData("mobile_no");
-//
-//     print("pickedFileType inside sendMessageWithType: ${pickedFileType.value}");
-//
-//     String msgType = fileType != null ? fileType : "TEXT";
-//     String currentTime = DateFormat("yyyy-MM-dd HH:mm:ss").format(DateTime.now());
-//     List<Map<String, dynamic>> formattedReceiverNumbers = fiveMemberlist.map((member) {
-//       return {
-//         "student_main_id": member.student_main_id,
-//         "mobilenumber": member.mobile_no,
-//       };
-//     }).toList();
-//     Map<String, dynamic> data = {"msg_id": msgId, "sender_id": senderId, "sender_detail": "{\"student_name\":\"$studentName\",\"student_number\":\"$studentNumber\", \"color\":\"$colorSTu\" }", "msg_type": msgType, "chat_type": chatType, "group_id": msgId, "mobile_no": mobileNo, "link": fileUrl, "private_message": privateMessage, "receiverMobileNumbers": formattedReceiverNumbers, "message": texController.text.trim(), "send_at": currentTime, "chat_id": null};
-//
-//     print("messageApiIndi---${data}");
-//     try {
-//       final response = await client.sendIndiviMsg(
-//         data,
-//         "Bearer $loginToken",
-//       );
-//
-//       if (response.status == true) {
-//         texController.clear();
-//         selectedMsgId = "";
-//         privateMessage = "";
-//         clearPickedFile();
-//         // Clear text controller after sending
-//         // await GetMessages(); // Refresh the chat after sending
-//       } else {
-//         print("Failed to send message: ${response?.message ?? 'No response'}");
-//       }
-//     } catch (e, stacktrace) {
-//       print("Error sending message: $e, $stacktrace");
-//     }
-//   }
-//
-//   Future<String?> uploadFile() async {
-//     AddImageResponse? response;
-//     final client = ApiClient();
-//     var loginToken = await SecureStorage().readSecureData("token");
-//
-//     try {
-//       isLoading.value = true;
-//       if (pickedFileType.value == "image") {
-//         print("Inside try if pickedFile is image ====>${pickedFileType.value}");
-//
-//         // Upload image
-//         response = await client.addImageApi(pickedFile.value!);
-//       } else if (pickedFileType.value == "pdf" || pickedFileType.value == "doc" || pickedFileType.value == "docx") {
-//         print("Inside try if pickedFile is document ====>${pickedFileType.value}");
-//         msgType.value = pickedFileType.value;
-//         print("Type2===>${msgType.value}");
-//         response = await client.addDoc$PdfApi(pickedFile.value!);
-//       }
-//       print("Failed to upload file. Response: ${response?.status ?? 'No response'}");
-//       if (response != null && response.status == "success") {
-//         final fileUrl = response.url.toString();
-//         print("Failed to upload file. Response: ${response?.message ?? 'No response'}");
-//         return fileUrl; // Return the file URL
-//       } else {
-//         print("Failed to upload file. Response: ${response?.message ?? 'No response'}");
-//         return null; // Return null if upload failed
-//       }
-//     } catch (e) {
-//       print("Exception while uploading file: $e");
-//       return null; // Return null on exception
-//     } finally {
-//       isLoading.value = false; // Stop loading
-//     }
-//   }
-//
-//   // socket send
-//   Future<void> sendMessageSocket() async {
-//     String? fileUrl;
-//     String messageType = "TEXT";
-//
-//     if (pickedFile.value != null) {
-//       fileUrl = await uploadFile();
-//       messageType = pickedFileType.value.toUpperCase(); // Ensure type consistency (e.g., PDF, DOCX)
-//       print("File Uploaded: $fileUrl, Type: $messageType");
-//     }
-//
-//     String getCurrentTime() {
-//       final now = DateTime.now().toUtc();
-//       return DateFormat("yyyy-MM-dd'T'HH:mm:ss'.000Z'").format(now);
-//     }
-//
-//     String currentTime = getCurrentTime();
-//     int rgbValue = colorSTu.value & 0xFFFFFF;
-//     var mobileNo = await SecureStorage().readSecureData("mobile_no");
-//     if (privateMessage == "") {
-//       privateMessage = null;
-//     }
-//     Map<String, dynamic> data = {
-//       "msg_id": int.parse(msgId),
-//       "chat_type": chatType,
-//       "link": fileUrl, // Use the uploaded file URL here
-//       "msg_type": messageType,
-//       "private_message": privateMessage, // Use the file type as message type
-//       "sender_id": senderId,
-//       "sender_detail": jsonEncode({"student_name": studentName, "student_number": int.parse(studentNumber.toString()), "color": rgbValue.toString()}),
-//       "mobile_no": mobileNo,
-//       "receiver_id": null,
-//       "group_id": int.parse(msgId),
-//       "message": texController.text.trim(),
-//       "sent_at": currentTime,
-//       "chat_id": 0
-//     };
-//
-//     // Emit message to socket server
-//     SocketService.socket.emit('send_individual_message', data);
-//     print("Sending Data via Socket: $data");
-//     sendMessage(fileUrl);
-//     // Decode sender details for local UI update
-//     Map<String, dynamic> senderDetailIndi = jsonDecode(data["sender_detail"]);
-//
-//     getData.add(GetIndiMessages(
-//       msg_id: data["msg_id"],
-//       chat_type: data["chat_type"],
-//       link: data["link"],
-//       msg_type: data["msg_type"],
-//       sender_id: data["sender_id"],
-//       senderDetails: SenderDetails(
-//         student_name: senderDetailIndi["student_name"],
-//         student_number: int.parse(senderDetailIndi["student_number"].toString()),
-//         color: senderDetailIndi["color"],
-//       ),
-//       mobile_no: data["mobile_no"],
-//       receiver_id: data["receiver_id"],
-//       group_id: data["msg_id"],
-//       message: data["message"],
-//       sent_at: data["sent_at"],
-//       chat_msg_id: data["msg_id"],
-//     ));
-//     print("Student Number: ${data["senderDetails"]}");
-//
-//     // Clear text and file after sending
-//     //texController.clear();
-//     clearPickedFile();
-//     update();
-//   }
-//
-//   //get message chat api
-//   Future<void> GetMessages() async {
-//     final client = ApiClient();
-//     var loginToken = await SecureStorage().readSecureData("token");
-//     try {
-//       final GetIndividualMessageResponse response = await client.getIndividualChatMessages(
-//         int.parse(msgId),
-//         senderId, // Pass the studentMainId (which is senderId here)
-//         "Bearer $loginToken",
-//       );
-//
-//       if (response.status == true) {
-//         getData.value = response.messages ?? [];
-//         // avaible teacher list
-//         fiveMemberIndivdualList.value = response.five_numbers_Details ?? [];
-//         groupMemeber.value = response.groupMember ?? [];
-//         print("Group Member ====> ${groupMemeber.value}");
-//
-//         /// for scroll dwon
-//         if (response.messages!.isNotEmpty) {
-//           // Scroll to the bottom when messages are loaded
-//           scrollToBottomOnOpen();
-//         }
-//
-//         /// for scroll dwon to last msg when u msg
-//         if (hasLoad.value == false) {
-//           if (scrollController.hasClients) {
-//             scrollController.jumpTo(scrollController.position.maxScrollExtent);
-//             hasLoad.value = true;
-//           }
-//         }
-//       } else {
-//         fiveMemberIndivdualList.value = response.five_numbers_Details ?? [];
-//         print("Failed to fetch messages. Status: ${response.status}");
-//       }
-//     } catch (e) {
-//       print("Error fetching group chat messages: $e");
-//     }
-//   }
-//
-//   void openDocInGoogleDocs(String fileUrl) async {
-//     // Build the URL to open in Google Docs viewer
-//     final googleDocsUrl = 'https://docs.google.com/gview?url=$fileUrl&embedded=true';
-//
-//     // Check if the URL can be launched
-//     if (await canLaunch(googleDocsUrl)) {
-//       await launch(googleDocsUrl); // Open the URL in a browser or webview
-//     } else {
-//       print('Could not open the document in Google Docs');
-//     }
-//   }
-//
-//   Future<void> requestPermission() async {
-//     // Request storage permission for Android
-//     if (await Permission.storage.isGranted) {
-//       // Permission already granted
-//       print("Storage permission granted");
-//     } else {
-//       // Request permission
-//       await Permission.storage.request();
-//     }
-//   }
-//
-//   Future<void> downloadAndSaveFile(
-//     String fileUrl,
-//     String fileName,
-//   ) async {
-//     await requestPermission();
-//
-//     try {
-//       final response = await http.get(Uri.parse(fileUrl));
-//
-//       if (response.statusCode == 200) {
-//         final path = await ExternalPath.getExternalStoragePublicDirectory(ExternalPath.DIRECTORY_DOWNLOAD);
-//         final filePath = '$path/$fileName';
-//         final file = File(filePath);
-//         await file.writeAsBytes(response.bodyBytes);
-//         print("File saved at: $filePath");
-//
-//         MyUtils.showToast(message: "Downloaded");
-//       } else {
-//         print("Failed to download file: ${response.statusCode}");
-//       }
-//     } catch (e) {
-//       print("Error downloading file: $e");
-//       MyUtils.showToast(message: "Download failed!");
-//     }
-//   }
-//
-// // Function to download the file
-//   void downloadFile(String fileUrl, String fileName) async {
-//     await downloadAndSaveFile(fileUrl, fileName);
-//   }
-// }
-//
-// class SocketService {
-//   static late IO.Socket socket;
-//   String connectionStatus = "Disconnected";
-//
-//   // Initialize the socket
-//   void connect() {
-//     socket = IO.io('http://206.189.130.102:3550', <String, dynamic>{
-//       'transports': ['websocket'],
-//       'autoConnect': false,
-//     });
-//
-//     socket.on('connect', (_) => _onConnect());
-//     socket.on('disconnect', (_) => _onDisconnect());
-//     socket.on('message', (data) => _onMessageReceived(data));
-//     socket.connect();
-//   }
-//
-//   void _onConnect() {
-//     connectionStatus = "Connected";
-//     print('Connected to server');
-//   }
-//
-//   void _onDisconnect() {
-//     connectionStatus = "Disconnected";
-//     print('Disconnected from server');
-//   }
-//
-//   void _onMessageReceived(dynamic data) {
-//     print('Received message: $data');
-//   }
-//
-//   void disconnect() {
-//     socket.disconnect();
-//   }
-// }
-
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -576,6 +14,7 @@ import 'package:intl/intl.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
 import 'package:url_launcher/url_launcher.dart';
+import 'package:video_compress/video_compress.dart';
 
 import '../../../secure_storage.dart';
 import '../../response_model/add_image_response/add_image_response.dart';
@@ -681,122 +120,142 @@ class IndividualChatController extends GetxController {
     _bindSocketListeners();
   }
 
-  /// Apply your visibility rules on *incoming* messages.
-  /// Returns true iff the current user should see the message.
   bool _shouldRenderIncoming(Map<String, dynamic> data) {
-    final int me = senderId;
+    final int me = studentNumber;
     final bool iAmTeacher = _isTeacher(me);
 
     final int sender = _asInt(data['sender_id']) ?? -1;
     final bool senderIsTeacher = _isTeacher(sender);
 
-    // Sender always sees their own messages (avoid duplicate via 'isSelf' in the handler)
-    final int? privateTo = _asInt(data['private_message']); // may be null / string / int
+    // Get private_message value - this should be student_main_id
+    final int? privateTo = _asInt(data['private_message']);
 
+    print("👤 Current user: $me (teacher: $iAmTeacher)");
+    print("📨 Sender: $sender (teacher: $senderIsTeacher)");
+    print("🔒 Private to: $privateTo");
+
+    // If it's a private message
     if (privateTo != null) {
-      // Private message
-      if (senderIsTeacher) {
-        // Teacher -> Student (via @student) should be visible ONLY to that student + the sender
-        return me == sender || me == privateTo;
-      } else {
-        // (Edge) Student private — if it ever happens, show to teachers + sender
-        return iAmTeacher || me == sender;
+      // print("🔐 This is a PRIVATE message targeted to: $privateTo");
+      print("🔐 This is a PRIVATE message targeted to student_number: $privateTo");
+      // Private message visibility rules:
+      // 1. The sender always sees their own message
+      if (me == sender) {
+        print("✅ Rendering: I am the sender");
+        return true;
       }
-    } else {
-      // Public message
+
+      // 2. The targeted recipient sees the message
+      if (me == privateTo) {
+        print("✅ Rendering: I am the targeted recipient");
+        return true;
+      }
+
+      // 3. All teachers can see private messages (regardless of target)
+      if (iAmTeacher) {
+        print("✅ Rendering: I am a teacher, can see all private messages");
+        return true;
+      }
+
+      // 4. Other students cannot see private messages not meant for them
+      print("🚫 Rendering: I am not sender, not recipient, not teacher");
+      return false;
+    }
+    // Public message
+    else {
+      print("🌐 This is a PUBLIC message");
+
+      // Public message visibility rules:
       if (senderIsTeacher) {
-        // Teacher public -> visible to ALL students (and the sender teacher).
-        // If you want other teachers to see too, change the condition to "true".
-        return !iAmTeacher || me == sender;
+        // Teacher public message: visible to ALL
+        print("✅ Rendering: Public teacher message - visible to all");
+        return true;
       } else {
-        // Student public -> visible ONLY to teachers and the sender (not other students)
-        return iAmTeacher || me == sender;
+        // Student public message: visible only to teachers and the sender
+        if (iAmTeacher || me == sender) {
+          print("✅ Rendering: Public student message - I am teacher or sender");
+          return true;
+        } else {
+          print("🚫 Rendering: Public student message - I am another student");
+          return false;
+        }
       }
     }
   }
 
   void _bindSocketListeners() {
-    // Remove any previous listener to avoid duplicates when screen rebuilds
+    print("🔌 Binding socket listeners...");
+
+    // Remove ALL previous listeners to avoid duplicates
     SocketService.socket.off('receive_individual_message');
 
-    // Receive individual message from others
-    // SocketService.socket.on('receive_individual_message', (data) {
-    //   try {
-    //     final senderDetail = jsonDecode(data["sender_detail"] ?? "{}") as Map<String, dynamic>;
-    //     final incomingName = (senderDetail["student_name"] ?? "").toString();
-    //
-    //     // If message is from me, skip (we already append locally)
-    //     if (incomingName == studentName) return;
-    //
-    //     getData.add(GetIndiMessages(
-    //       msg_id: data["msg_id"],
-    //       chat_type: data["chat_type"],
-    //       senderDetails: SenderDetails(
-    //         student_name: incomingName,
-    //         student_number: senderDetail["student_number"],
-    //         color: senderDetail["color"], // keep HEX string
-    //         student_main_id: senderDetail["student_main_id"],
-    //       ),
-    //       group_id: data["group_id"],
-    //       chat_msg_id: null,
-    //       link: data["link"] ?? "",
-    //       message: (data["message"] ?? "").toString(),
-    //       mobile_no: data["mobile_no"],
-    //       msg_type: (data["msg_type"] ?? "TEXT").toString(),
-    //       sent_at: (data["sent_at"] ?? DateTime.now().toUtc().toIso8601String()).toString(),
-    //     ));
-    //     update();
-    //     _scrollToBottomDelay();
-    //   } catch (e) {
-    //     debugPrint("Socket parse error: $e");
-    //   }
-    // });
     SocketService.socket.on('receive_individual_message', (raw) {
-      // Normalize payload
-      final Map<String, dynamic> data =
-          (raw is Map<String, dynamic>) ? raw : Map<String, dynamic>.from(raw as dynamic);
+      print("📨 Socket message received: $raw");
 
-      final int incomingSenderId = _asInt(data['sender_id']) ?? -1;
-      final bool isSelf = incomingSenderId == senderId;
-
-      // Ignore messages I shouldn't see (except my own)
-      if (!isSelf && !_shouldRenderIncoming(data)) {
-        return;
-      }
-
-      // Parse sender_detail safely (server sends a stringified JSON)
-      Map<String, dynamic> senderDetail = {};
       try {
-        final sd = data['sender_detail'];
-        senderDetail = (sd is Map<String, dynamic>)
-            ? sd
-            : jsonDecode(sd?.toString() ?? '{}') as Map<String, dynamic>;
-      } catch (_) {
-        senderDetail = {};
+        final Map<String, dynamic> data = (raw is Map<String, dynamic>)
+            ? raw
+            : Map<String, dynamic>.from(raw as dynamic);
+
+        final int incomingSenderId = _asInt(data['sender_id']) ?? -1;
+        final bool isSelf = incomingSenderId == senderId;
+
+        print("👤 Incoming sender: $incomingSenderId, Current user: $senderId, Is Self: $isSelf");
+
+        // Ignore messages I shouldn't see (except my own)
+        if (!isSelf && !_shouldRenderIncoming(data)) {
+          print("🚫 Message filtered out by visibility rules");
+          return;
+        }
+        print("✅ Message passed visibility check, rendering...");
+
+        // Parse sender_detail safely
+        Map<String, dynamic> senderDetail = {};
+        try {
+          final sd = data['sender_detail'];
+          if (sd is String) {
+            senderDetail = jsonDecode(sd);
+          } else if (sd is Map) {
+            senderDetail = Map<String, dynamic>.from(sd);
+          }
+        } catch (e) {
+          print("❌ Error parsing sender_detail: $e");
+          senderDetail = {};
+        }
+
+        // Create the message object
+        final newMessage = GetIndiMessages(
+          msg_id: _asInt(data["msg_id"]),
+          chat_type: data["chat_type"]?.toString(),
+          sender_id: incomingSenderId,
+          senderDetails: SenderDetails(
+            student_name: senderDetail["student_name"]?.toString() ?? 'Unknown',
+            student_number: _asInt(senderDetail["student_number"]) ?? 0,
+            color: senderDetail["color"]?.toString(),
+            student_main_id: _asInt(senderDetail["student_main_id"]),
+          ),
+          group_id: _asInt(data["group_id"]),
+          chat_msg_id: _asInt(data["chat_msg_id"]),
+          link: data["link"]?.toString(),
+          message: data["message"]?.toString(),
+          mobile_no: data["mobile_no"]?.toString(),
+          msg_type: data["msg_type"]?.toString(),
+          sent_at: data["sent_at"]?.toString() ?? DateTime.now().toUtc().toIso8601String(),
+          receiver_id: null,
+        );
+
+        print("✅ Adding new message to UI: ${newMessage.message}");
+
+        // Use update() to ensure UI refresh
+        getData.add(newMessage);
+        update(); // This forces Obx to rebuild
+
+        _scrollToBottomDelay();
+
+      } catch (e, stackTrace) {
+        print("❌ Socket parse error: $e");
+        print("Stack trace: $stackTrace");
       }
-
-      // Add to UI
-      getData.add(GetIndiMessages(
-        msg_id: data["msg_id"],
-        chat_type: data["chat_type"],
-        sender_id: incomingSenderId,
-        senderDetails: SenderDetails(
-          student_name: senderDetail["student_name"]?.toString() ?? 'Unknown',
-          student_number: _asInt(senderDetail["student_number"]) ?? 0,
-          color: senderDetail["color"]?.toString(),
-        ),
-        group_id: data["group_id"],
-        chat_msg_id: _asInt(data["chat_msg_id"]),
-        link: data["link"]?.toString(),
-        message: data["message"]?.toString(),
-        mobile_no: data["mobile_no"]?.toString(),
-        msg_type: data["msg_type"]?.toString(),
-        sent_at: data["sent_at"]?.toString(),
-        receiver_id: null,
-      ));
-
-      // RxList.add is enough to refresh Obx; no need for update()
-      _scrollToBottomDelay();
     });
   }
 
@@ -814,19 +273,6 @@ class IndividualChatController extends GetxController {
     if (!scrollController.hasClients) return;
     scrollController.jumpTo(scrollController.position.maxScrollExtent);
   }
-
-  // void _scrollToBottomDelay() {
-  //   if (!scrollController.hasClients) return;
-  //   Future.delayed(const Duration(milliseconds: 120), () {
-  //     if (scrollController.hasClients) {
-  //       scrollController.animateTo(
-  //         scrollController.position.maxScrollExtent,
-  //         duration: const Duration(milliseconds: 200),
-  //         curve: Curves.easeOut,
-  //       );
-  //     }
-  //   });
-  // }
 
   void _scrollToBottomDelay({int retries = 10}) {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -896,22 +342,41 @@ class IndividualChatController extends GetxController {
   }
 
   Future<void> pickDocument() async {
-    final res = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['pdf', 'doc', 'docx'],
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.any,
+      allowMultiple: false,
     );
-    if (res != null && res.files.isNotEmpty) {
-      pickedFile.value = File(res.files.single.path ?? '');
-      pickedFileName.value = res.files.single.name;
-      final ext = (res.files.single.extension ?? '').toLowerCase();
-      if (ext == 'pdf')
-        pickedFileType.value = 'pdf';
-      else if (ext == 'doc')
+    if (result != null && result.files.isNotEmpty) {
+      // Store the picked file as a File
+      pickedFile.value = File(result.files.single.path ?? '');
+
+      // Get the picked file's name
+      pickedFileName.value = result.files.single.name;
+
+      // Get the file extension
+      String fileExtension = result.files.single.extension?.toLowerCase() ?? '';
+
+      // Set pickedFileType based on the file extension
+      if (fileExtension == 'pdf') {
+        pickedFileType.value = 'pdf'; // Set file type to 'pdf'
+      } else if (['doc', 'docx'].contains(fileExtension)) {
         pickedFileType.value = 'doc';
-      else if (ext == 'docx')
-        pickedFileType.value = 'docx';
-      else
-        pickedFileType.value = '';
+      } else if (['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].contains(fileExtension)) {
+        pickedFileType.value = 'image';
+      } else if (['mp4', 'avi', 'mov', 'wmv', 'flv', 'mkv'].contains(fileExtension)) {
+        pickedFileType.value = 'video';
+      } else if (['mp3', 'wav', 'aac', 'ogg', 'flac'].contains(fileExtension)) {
+        pickedFileType.value = 'audio';
+      } else if (['zip', 'rar', '7z', 'tar'].contains(fileExtension)) {
+        pickedFileType.value = 'archive';
+      } else if (['txt', 'rtf'].contains(fileExtension)) {
+        pickedFileType.value = 'text';
+      } else {
+        pickedFileType.value = fileExtension.isNotEmpty ? fileExtension : 'file';
+      }
+
+
+      print("File selected: ${pickedFileName.value}, Type: ${pickedFileType.value}, Extension: $fileExtension");
     }
   }
 
@@ -951,14 +416,55 @@ class IndividualChatController extends GetxController {
     await downloadAndSaveFile(fileUrl, fileName);
   }
 
+  // Future<void> openDocInGoogleDocs(String fileUrl) async {
+  //   // final url = Uri.parse('https://docs.google.com/gview?url=$fileUrl&embedded=true');
+  //   final url = Uri.parse(fileUrl);
+  //   if (await canLaunchUrl(url)) {
+  //     await launchUrl(url, mode: LaunchMode.externalApplication);
+  //   } else {
+  //     debugPrint('Could not open the document in Google Docs');
+  //   }
+  // }
+
   Future<void> openDocInGoogleDocs(String fileUrl) async {
-    final url = Uri.parse('https://docs.google.com/gview?url=$fileUrl&embedded=true');
-    if (await canLaunchUrl(url)) {
-      await launchUrl(url, mode: LaunchMode.externalApplication);
+    if (fileUrl.isEmpty) return;
+
+    final lower = fileUrl.toLowerCase();
+    String finalUrl = fileUrl;
+
+    // 🔹 Check file type and choose appropriate viewer
+    if (lower.endsWith(".pdf") ||
+        lower.endsWith(".doc") ||
+        lower.endsWith(".docx") ||
+        lower.endsWith(".xls") ||
+        lower.endsWith(".xlsx") ||
+        lower.endsWith(".ppt") ||
+        lower.endsWith(".pptx")) {
+      finalUrl = 'https://docs.google.com/gview?url=$fileUrl&embedded=true';
+    } else if (lower.endsWith(".jpg") ||
+        lower.endsWith(".jpeg") ||
+        lower.endsWith(".png") ||
+        lower.endsWith(".gif") ||
+        lower.endsWith(".bmp") ||
+        lower.endsWith(".webp") ||
+        lower.endsWith(".mp4") ||
+        lower.endsWith(".mov") ||
+        lower.endsWith(".mkv") ||
+        lower.endsWith(".avi")) {
+      // open directly in browser
+      finalUrl = fileUrl;
+    }
+
+    print("Opening file in viewer: $finalUrl");
+
+    final uri = Uri.parse(finalUrl);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
     } else {
-      debugPrint('Could not open the document in Google Docs');
+      debugPrint('❌ Could not launch file URL: $finalUrl');
     }
   }
+
 
   // ========= Upload =========
   Future<String?> _uploadPickedFile() async {
@@ -969,15 +475,15 @@ class IndividualChatController extends GetxController {
     try {
 
       print("Uploading file: ${pickedFileName.value}");
+      // 👇 Compress video before upload
+      if (pickedFileType.value == "video" && pickedFile.value != null) {
+        final compressed = await compressVideo(pickedFile.value!);
+        if (compressed != null) {
+          pickedFile.value = compressed;
+        }
+      }
       response = await client.uploadFileApi(pickedFile.value!);
-
-      // if (pickedFileType.value == "image") {
-      //   response = await client.addImageApi(pickedFile.value!);
-      // } else if (pickedFileType.value == "pdf" ||
-      //     pickedFileType.value == "doc" ||
-      //     pickedFileType.value == "docx") {
-      //   response = await client.addDoc$PdfApi(pickedFile.value!);
-      // }
+      await VideoCompress.deleteAllCache();
       if (response != null &&
           response.status == "success" &&
           (response.url ?? '').isNotEmpty) {
@@ -1019,6 +525,27 @@ class IndividualChatController extends GetxController {
     }
   }
 
+  Future<File?> compressVideo(File original) async {
+    try {
+      // Show progress indicator (optional)
+      print("Compressing video: ${original.path}");
+      final info = await VideoCompress.compressVideo(
+        original.path,
+        quality: VideoQuality.MediumQuality, // Choose between Low, Medium, High
+        deleteOrigin: false, // keep original
+      );
+      if (info != null && info.file != null) {
+        print("✅ Video compressed: ${info.file!.path} (${info.filesize} bytes)");
+        return info.file!;
+      }
+      print("⚠️ Compression failed, returning original video.");
+      return original;
+    } catch (e) {
+      print("❌ Error compressing video: $e");
+      return original; // fallback
+    }
+  }
+
   Future<void> _sendMessageSocketThenApi() async {
     if (isSending.value) return;
     final client = ApiClient();
@@ -1030,22 +557,26 @@ class IndividualChatController extends GetxController {
       final mobileNo = await SecureStorage().readSecureData("mobile_no");
       final fileUrl = (pickedFile.value != null) ? await _uploadPickedFile() : null;
 
-      // If file was expected but upload failed, stop.
+      // 2️⃣ Guard: if file failed to upload
       if (pickedFile.value != null && (fileUrl == null || fileUrl.isEmpty)) {
-        isSending.value = false;
+        MyUtils.showToast(message: "File upload failed, please retry.");
         return;
       }
 
-      // private_message rules (based on provided payloads)
-      // - Student -> always null
-      // - Teacher -> normal: null
-      // - Teacher -> @mention: private_message = <student_main_id>
-      dynamic privateMessage;
-      // if (role == 'teacher') {
-      privateMessage = (selectedMsgId.isNotEmpty) ? int.tryParse(selectedMsgId) : null;
-      // } else {
-      //   privateMessage = null;
-      // }
+
+
+
+      dynamic privateMessage = null;
+      if (selectedMsgId.isNotEmpty) {
+        final selectedMember = groupMemeber.firstWhere(
+                (m) => m.student_main_id?.toString() == selectedMsgId,
+            orElse: () => GroupMember()
+        );
+        privateMessage = selectedMember.student_number;
+      }
+
+
+      print("Private message data ::: $privateMessage (student_main_id)");
 
       final msgType = _resolveMsgType();
       final currentIsoUtc = _nowIsoUtc();
@@ -1086,27 +617,6 @@ class IndividualChatController extends GetxController {
       SocketService.socket.emit('send_individual_message', socketData);
       debugPrint("Socket sent: $socketData");
 
-      // Add locally for instant UX
-      // getData.add(GetIndiMessages(
-      //   msg_id:        socketData["msg_id"],
-      //   chat_type:     socketData["chat_type"],
-      //   link:          socketData["link"],
-      //   msg_type:      socketData["msg_type"],
-      //   sender_id:     socketData["sender_id"],
-      //   senderDetails: SenderDetails(
-      //     student_name:    studentName,
-      //     student_number:  studentNumber,
-      //     student_main_id: senderId,
-      //     color:           _ensureHex(colorSTu),
-      //   ),
-      //   mobile_no:     socketData["mobile_no"],
-      //   receiver_id:   null,
-      //   group_id:      socketData["group_id"],
-      //   message:       socketData["message"],
-      //   sent_at:       socketData["sent_at"],
-      //   chat_msg_id:   socketData["msg_id"],
-      // ));
-
       _scrollToBottomDelay();
 
       // -------- REST API call (server of record) --------
@@ -1143,38 +653,6 @@ class IndividualChatController extends GetxController {
     }
   }
 
-  // ========= Fetch =========
-  // Future<void> GetMessages() async {
-  //   final client = ApiClient();
-  //   try {
-  //     final loginToken = await SecureStorage().readSecureData("token");
-  //     final resp = await client.getIndividualChatMessages(
-  //       int.parse(msgId),
-  //       senderId,
-  //       "Bearer $loginToken",
-  //     );
-  //
-  //     // Populate lists
-  //     fiveMemberIndivdualList.value = resp.five_numbers_Details ?? [];
-  //     groupMemeber.value            = resp.groupMember ?? [];
-  //
-  //     if (resp.status == true) {
-  //       getData.value = resp.messages ?? [];
-  //       if (resp.messages?.isNotEmpty == true) {
-  //         _scrollToBottomDelay();
-  //       }
-  //       if (!hasLoad.value && scrollController.hasClients) {
-  //         _scrollToBottomNow();
-  //         hasLoad.value = true;
-  //       }
-  //     } else {
-  //       debugPrint("GetMessages status false");
-  //     }
-  //   } catch (e) {
-  //     debugPrint("GetMessages error: $e");
-  //   }
-  // }
-
   Future<void> GetMessages() async {
     final client = ApiClient();
     var loginToken = await SecureStorage().readSecureData("token");
@@ -1197,7 +675,9 @@ class IndividualChatController extends GetxController {
           if (sIds is List) {
             for (final e in sIds) {
               final v = _asInt(e);
-              if (v != null) ids.add(v);
+              if (v != null){
+                ids.add(v);
+              }
             }
           }
         } catch (_) {}
@@ -1205,14 +685,19 @@ class IndividualChatController extends GetxController {
         // Fallback: from five_numbers_Details (your log shows teachers there)
         if (ids.isEmpty && response.five_numbers_Details != null) {
           for (final t in response.five_numbers_Details!) {
-            final v = _asInt(t.student_main_id);
-            if (v != null) ids.add(v);
+            final v = _asInt(t.student_number);
+            if (v != null){
+              ids.add(v);
+            }
           }
         }
 
         teacherIds
           ..clear()
           ..addAll(ids);
+
+        print("👩‍🏫 Teacher IDs loaded: ${teacherIds.toList()}");
+        print("Total Teachers Found: ${teacherIds.length}");
 
         // Normal UI data
         getData.value = response.messages ?? [];
