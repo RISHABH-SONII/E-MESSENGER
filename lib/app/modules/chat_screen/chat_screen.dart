@@ -1107,6 +1107,7 @@ class ChatScreen extends StatelessWidget {
                           sentAt: formattedDateTime,
                           avatarColor:
                               Color(int.parse(avatarCo ?? "0xFFFF49AE")),
+                          studentNumber: message.senderDetails?.student_number.toString() ?? "",
                           // avatarColor: Color(message.sender?.color?.replaceAll('#', '0xff')),
                         );
                       },
@@ -1340,12 +1341,13 @@ class ChatScreen extends StatelessWidget {
                                         print(
                                             "-----------${controller.fiveMember[index].student_name.toString()}");
                                         return buildTeacherItem(
-                                          controller
-                                              .fiveMember[index].student_main_id
-                                              .toString(),
+                                          // controller
+                                          //     .fiveMember[index].student_main_id
+                                          //     .toString(),
                                           controller
                                               .fiveMember[index].student_name
                                               .toString(),
+                                          controller.fiveMember[index].student_number.toString(),
                                         );
                                       })
                                   : const Center(
@@ -1371,7 +1373,7 @@ class ChatScreen extends StatelessWidget {
 
   Widget buildTeacherItem(
     String name,
-    String id,
+    String studentNumber,
   ) {
     return ListTile(
       leading: CircleAvatar(
@@ -1382,7 +1384,7 @@ class ChatScreen extends StatelessWidget {
         ),
       ),
       title: Text(
-        "$id - $name",
+        "$name - $studentNumber",
         style:
             AppFonts.IbmPlexSans.copyWith(fontSize: 18, color: AppColors.blue2),
       ),
@@ -1400,6 +1402,7 @@ class ChatScreen extends StatelessWidget {
     required String link,
     required String msgType,
     required Color avatarColor,
+    required String studentNumber,
   }) {
     Color adjustedColor = Color(0xFF000000 | avatarColor.value);
 
@@ -1427,7 +1430,7 @@ class ChatScreen extends StatelessWidget {
               children: [
                 if (!isSent)
                   Text(
-                    user,
+                    "$user - $studentNumber",
                     overflow: TextOverflow.ellipsis,
                     maxLines: 1,
                     style: AppFonts.IbmPlexSans.copyWith(

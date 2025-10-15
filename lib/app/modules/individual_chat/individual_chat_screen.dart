@@ -788,6 +788,7 @@ class IndividualChatScreen extends StatelessWidget {
                               isSent: isSent,
                               sentAt: formatted,
                               color: avatarColor,
+                              studentNumber: m.senderDetails?.student_number.toString() ?? ""
                             );
                           },
                         );
@@ -992,7 +993,8 @@ class IndividualChatScreen extends StatelessWidget {
                                       controller.fiveMemberIndivdualList[index];
                                   // FIX: parameter order id, name
                                   return buildTeacherItem(
-                                      item.student_main_id.toString(),
+                                      // item.student_main_id.toString(),
+                                      item.student_number.toString(),
                                       item.student_name.toString());
                                 },
                               )
@@ -1091,13 +1093,13 @@ class IndividualChatScreen extends StatelessWidget {
   }
 
   // ====== List item builders ======
-  Widget buildTeacherItem(String id, String name) {
+  Widget buildTeacherItem(String studentNumber, String name) {
     return ListTile(
       leading: CircleAvatar(
         backgroundColor: controller.getRandomColor(),
         child: const Icon(Icons.person, color: Colors.white),
       ),
-      title: Text("$id - $name",
+      title: Text("$name - $studentNumber",
           style: AppFonts.IbmPlexSans.copyWith(
               fontSize: 18, color: AppColors.blue2)),
       onTap: () => Get.back(),
@@ -1112,10 +1114,13 @@ class IndividualChatScreen extends StatelessWidget {
     required String link,
     required String msgType,
     required Color color,
+    required String studentNumber,
   }) {
 
     print("msgType:::$msgType");
     final maxBubbleWidth = MediaQuery.sizeOf(Get.context!).width * 0.78;
+
+    print("user data :::: $user");
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 8.0),
@@ -1139,7 +1144,7 @@ class IndividualChatScreen extends StatelessWidget {
               children: [
                 if (!isSent)
                   Text(
-                    user,
+                    "$user - $studentNumber",
                     overflow: TextOverflow.ellipsis,
                     maxLines: 1,
                     style: AppFonts.IbmPlexSans.copyWith(
@@ -1345,25 +1350,6 @@ class IndividualChatScreen extends StatelessWidget {
   Future<String?> _generateVideoThumbnail(String videoUrl) async {
     try {
       final tempDir = await getTemporaryDirectory();
-      // String localPath = videoUrl;
-      //
-      // // Check if it's a network URL
-      // if (videoUrl.startsWith('http')) {
-      //   final uri = Uri.parse(videoUrl);
-      //   final httpClient = HttpClient();
-      //   final request = await httpClient.getUrl(uri);
-      //   final response = await request.close();
-      //
-      //   if (response.statusCode == 200) {
-      //     final bytes = await consolidateHttpClientResponseBytes(response);
-      //     final tempFile = File('${tempDir.path}/${DateTime.now().millisecondsSinceEpoch}.mp4');
-      //     await tempFile.writeAsBytes(bytes);
-      //     localPath = tempFile.path;
-      //   } else {
-      //     debugPrint("❌ Failed to download video: ${response.statusCode}");
-      //     return null;
-      //   }
-      // }
       final thumbPath = await VideoThumbnail.thumbnailFile(
         video: videoUrl,
         thumbnailPath: tempDir.path,
