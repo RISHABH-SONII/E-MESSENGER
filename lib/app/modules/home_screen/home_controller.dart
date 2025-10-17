@@ -78,21 +78,25 @@ class HomeController extends GetxController {
   void handleTabChange(int index) {
     switch (index) {
       case 0:
+        currentList.value = [];
         currentFilter.value = FilterType.inbox;
         getInboxMsgApi("getInboxMsgDetails/");
         update();
         break;
       case 1:
+        currentList.value = [];
         currentFilter.value = FilterType.lastDay;
         getInboxMsgApi("getLastdayMsgDetails/");
         update();
         break;
       case 2:
+        currentList.value = [];
         currentFilter.value = FilterType.seen;
         getInboxMsgApi("getSeenMsgDetails/");
         update();
         break;
       case 3:
+        currentList.value = [];
         currentFilter.value = FilterType.starred;
         getInboxMsgApi("getStaredMsgDetails/");
         update();
@@ -151,15 +155,19 @@ class HomeController extends GetxController {
   void _updateFilteredList(List<Data> data) {
     switch (currentFilter.value) {
       case FilterType.inbox:
+        currentList.value = [];
         inboxList.value = data;
         break;
       case FilterType.lastDay:
+        currentList.value = [];
         lastDayList.value = data;
         break;
       case FilterType.seen:
+        currentList.value = [];
         seenList.value = data;
         break;
       case FilterType.starred:
+
         starredList.value = data;
         break;
     }
@@ -212,16 +220,20 @@ class HomeController extends GetxController {
   void refreshCurrentTab() {
     switch (currentFilter.value) {
       case FilterType.inbox:
+        currentList.value = [];
         getInboxMsgApi("getInboxMsgDetails/");
         break;
       case FilterType.lastDay:
-        getInboxMsgApi("getLastdayMsgDetail/");
+        currentList.value = [];
+        getInboxMsgApi("getLastdayMsgDetails/");
         break;
       case FilterType.seen:
-        getInboxMsgApi("getSeenMsgDetail/");
+        currentList.value = [];
+        getInboxMsgApi("getSeenMsgDetails/");
         break;
       case FilterType.starred:
-        getInboxMsgApi("getStaredMsgDetail/");
+        currentList.value = [];
+        getInboxMsgApi("getStaredMsgDetails/");
         break;
     }
   }

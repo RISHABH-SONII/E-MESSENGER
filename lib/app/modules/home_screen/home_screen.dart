@@ -52,19 +52,19 @@ class HomeScreen extends StatelessWidget {
                         controller,
                         _lastDayRefreshController,
                         FilterType.lastDay,
-                        () => controller.getInboxMsgApi("getLastdayMsgDetail/"),
+                        () => controller.getInboxMsgApi("getLastdayMsgDetails/"),
                       ),
                       _buildTabContent(
                         controller,
                         _seenRefreshController,
                         FilterType.seen,
-                        () => controller.getInboxMsgApi("getSeenMsgDetail/"),
+                        () => controller.getInboxMsgApi("getSeenMsgDetails/"),
                       ),
                       _buildTabContent(
                         controller,
                         _starredRefreshController,
                         FilterType.starred,
-                        () => controller.getInboxMsgApi("getStaredMsgDetail/"),
+                        () => controller.getInboxMsgApi("getStaredMsgDetails/"),
                       ),
                     ],
                   ),
@@ -272,14 +272,14 @@ class HomeScreen extends StatelessWidget {
         children: [
           const SizedBox(height: 10),
           Obx(() {
-            if (controller.showLoader.value) {
-              return const Center(
-                child: CircularProgressIndicator(
-                  color: Colors.pink,
-                  backgroundColor: Colors.white,
-                ),
-              );
-            }
+            // if (controller.showLoader.value) {
+            //   return const Center(
+            //     child: CircularProgressIndicator(
+            //       color: Colors.pink,
+            //       backgroundColor: Colors.white,
+            //     ),
+            //   );
+            // }
 
             if (controller.currentList.isEmpty) {
               return const Center(
@@ -495,7 +495,7 @@ class HomeScreen extends StatelessWidget {
           Text(
             'Show Upto: $showUpto',
             style: AppFonts.PublicaSans.copyWith(
-              fontSize: 15,
+              fontSize: 13,
               color: AppColors.grey,
               fontWeight: FontWeight.w500,
             ),
@@ -526,7 +526,7 @@ class HomeScreen extends StatelessWidget {
 
     return GestureDetector(
       onTap: (msgPriority >= 6 && msgPriority <= 10)
-          ? () => controller.updateStarredMsgApi(message.sendedMsgId.toString(), isStarred ? 0 : 1,)
+          ? () => controller.updateStarredMsgApi(message.sendedMsgId.toString(), isStarred ? 0 : 1)
           : null,
       child: Image.asset(
         (msgPriority == 4 || msgPriority == 5 || isStarred)

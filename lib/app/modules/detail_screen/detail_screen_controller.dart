@@ -1001,71 +1001,8 @@ class DetailScreenController extends GetxController {
       update();
     });
   }
-  // Future<void> updateAddImage(int index) async {
-  //   final isConnected = await MyUtils.checkInternetConnectivity();
-  //   if (!isConnected) return;
-  //
-  //   AddImageResponse? response;
-  //   final client = ApiClient();
-  //
-  //   try {
-  //     if (index < images.length && images[index].isNotEmpty) {
-  //       String imagePath = images[index].first; // Get the first image from the list
-  //       response = await client.addImageApi(File(imagePath));
-  //
-  //       if (response != null && response.status == "success") {
-  //         imageUrl = response.url.toString();
-  //         print("ImageUrl response=====>${imageUrl}");
-  //         print('Image added successfully for index $index: ${images[index]}');
-  //       } else {
-  //         print(
-  //             "Failed to update profile. Response: ${response?.message ?? 'No response'}");
-  //       }
-  //     } else {
-  //       print("No images available for index $index");
-  //     }
-  //   } catch (e) {
-  //     print("Exception: $e");
-  //   }
-  // }
 
-  // Future<void> updateAddImage(int index) async {
-  //   final isConnected = await MyUtils.checkInternetConnectivity();
-  //   if (!isConnected) return;
-  //
-  //   final client = ApiClient();
-  //
-  //   // Create a list to store all uploaded image URLs for this index
-  //   List<String> uploadedUrls = [];
-  //
-  //   try {
-  //     if (index < images.length && images[index].isNotEmpty) {
-  //       for (String imagePath in images[index]) {
-  //         AddImageResponse? response = await client.addImageApi(File(imagePath));
-  //
-  //         if (response != null && response.status == "success") {
-  //           uploadedUrls.add(response.url.toString());
-  //           print("Image uploaded: ${response.url}");
-  //         }
-  //       }
-  //
-  //       // Store all uploaded URLs for this camera input
-  //       if (uploadedUrls.isNotEmpty) {
-  //         // Initialize if needed
-  //         if (imageUrls.length <= index) {
-  //           for (int i = imageUrls.length; i <= index; i++) {
-  //             imageUrls.add([]);
-  //           }
-  //         }
-  //
-  //         imageUrls[index] = uploadedUrls;
-  //         print("All images uploaded for index $index: ${imageUrls[index]}");
-  //       }
-  //     }
-  //   } catch (e) {
-  //     print("Exception in updateAddImage: $e");
-  //   }
-  // }
+
 
   Future<void> updateAddImage(int index) async {
     final isConnected = await MyUtils.checkInternetConnectivity();
@@ -1075,31 +1012,35 @@ class DetailScreenController extends GetxController {
 
     try {
       if (index < images.length && images[index].isNotEmpty) {
-        // Get the most recently added image
         String imagePath = images[index].last;
+        print("Uploading image for index $index: $imagePath");
 
         AddImageResponse? response = await client.uploadFileApi(File(imagePath));
 
-        if (response != null && response.status == "success") {
-          // Ensure imageUrls list is long enough
+        if (response != null && response.status == "success" && response.url != null && response.url!.isNotEmpty) {
+          // Ensure the list has this index
           while (imageUrls.length <= index) {
             imageUrls.add([]);
           }
 
-          // Add the new URL to the list for this index
           imageUrls[index].add(response.url.toString());
+          print("✅ Image uploaded successfully for index $index: ${response.url}");
 
-          print("Image uploaded: ${response.url}");
-          print("All images for index $index: ${imageUrls[index]}");
+          // Trigger UI update
+          update();
         } else {
-          print(
-              "Failed to upload image. Response: ${response?.message ?? 'No response'}");
+          print("⚠️ Upload failed or empty URL for index $index. Response: ${response?.message}");
+          Get.snackbar("Upload Failed", "Could not upload image, please try again.");
         }
+      } else {
+        print("⚠️ No image found to upload for index $index");
       }
     } catch (e) {
-      print("Exception in updateAddImage: $e");
+      print("❌ Exception in updateAddImage($index): $e");
+      Get.snackbar("Error", "Failed to upload image. Try again.");
     }
   }
+
 
 // Add this list to store uploaded image URLs
   var imageUrls = <List<String>>[].obs;

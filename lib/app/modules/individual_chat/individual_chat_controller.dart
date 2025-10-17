@@ -326,7 +326,9 @@ class IndividualChatController extends GetxController {
   Future<void> pickImageFromCamera() async {
     final XFile? image = await picker.pickImage(source: ImageSource.camera);
     if (image != null) {
-      pickedFile.value = File(image.path);
+
+      // pickedFile.value = File(image.path);
+      pickedFile.value = await compressVideo(File(image.path));
       pickedFileName.value = image.name;
       pickedFileType.value = "image";
     }

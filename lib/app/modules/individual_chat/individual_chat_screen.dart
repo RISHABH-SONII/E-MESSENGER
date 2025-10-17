@@ -780,16 +780,18 @@ class IndividualChatScreen extends StatelessWidget {
                         return GetBuilder<IndividualChatController>(
                           builder: (controller) {
                             return buildChatMessage(
-                              user: m.senderDetails?.student_name?.toString() ??
-                                  "Unknown User",
-                              message: m.message ?? "",
-                              msgType: m.msg_type ?? "TEXT",
-                              link: m.link ?? "",
-                              isSent: isSent,
-                              sentAt: formatted,
-                              color: avatarColor,
-                              studentNumber: m.senderDetails?.student_number.toString() ?? ""
-                            );
+                                user:
+                                    m.senderDetails?.student_name?.toString() ??
+                                        "Unknown User",
+                                message: m.message ?? "",
+                                msgType: m.msg_type ?? "TEXT",
+                                link: m.link ?? "",
+                                isSent: isSent,
+                                sentAt: formatted,
+                                color: avatarColor,
+                                studentNumber: m.senderDetails?.student_number
+                                        .toString() ??
+                                    "");
                           },
                         );
                       },
@@ -797,7 +799,6 @@ class IndividualChatScreen extends StatelessWidget {
                   }),
                 ),
               ),
-
 
               Padding(
                 padding:
@@ -840,8 +841,7 @@ class IndividualChatScreen extends StatelessWidget {
                           child: TextField(
                             controller: controller.texController,
                             onChanged: (text) {
-                              if (text.contains("@") &&
-                                  !controller.isAtSymbolDetected) {
+                              if (text.contains("@") && !controller.isAtSymbolDetected) {
                                 if (controller.groupMemeber.isNotEmpty) {
                                   controller.isAtSymbolDetected = true;
                                   showMember(context);
@@ -1056,7 +1056,8 @@ class IndividualChatScreen extends StatelessWidget {
                             return ListTile(
                               leading: CircleAvatar(
                                 backgroundColor: controller.getRandomColor(),
-                                child: const Icon(Icons.person, color: Colors.white),
+                                child: const Icon(Icons.person,
+                                    color: Colors.white),
                               ),
                               title: Text(
                                   "${gm.student_name} - ${gm.student_number}" ??
@@ -1064,15 +1065,19 @@ class IndividualChatScreen extends StatelessWidget {
                               onTap: () {
                                 controller.selectedMsgId =
                                     gm.student_main_id?.toString() ?? '';
-                                controller.texController.text =
-                                    '@${gm.student_name ?? ""} ';
+                                controller.texController
+                                    .text =
+                                gm.student_name != null && gm.student_name != ''
+                                    ? "${gm.student_name} - ${gm.student_number} "
+                                    : "${gm.student_number} ";
                                 controller.texController.selection =
                                     TextSelection.fromPosition(
                                   TextPosition(
                                       offset:
                                           controller.texController.text.length),
                                 );
-                                print("Selected student_main_id: ${controller.selectedMsgId}");
+                                print(
+                                    "Selected student_main_id: ${controller.selectedMsgId}");
                                 Navigator.pop(context);
                               },
                             );
@@ -1116,7 +1121,6 @@ class IndividualChatScreen extends StatelessWidget {
     required Color color,
     required String studentNumber,
   }) {
-
     print("msgType:::$msgType");
     final maxBubbleWidth = MediaQuery.sizeOf(Get.context!).width * 0.78;
 
